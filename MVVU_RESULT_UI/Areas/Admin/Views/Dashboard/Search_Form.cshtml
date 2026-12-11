@@ -4,7 +4,6 @@
     ViewData["Title"] = "FORM";
     ViewData["ActiveMenu"] = "Search_Form";
     ViewData["ActiveGroup"] = "EditMenu";
-    var data = Model.CourseList;
 }
 <style>
 
@@ -99,19 +98,17 @@
     // AllResultView
 
      function SearchTicketAdminOther() {
-         flag = true;
+         var RollNumber = ($("#TicketBox1").val() || "").trim();
+         if (!RollNumber) {
+             alert("Please Enter Roll No.");
+             return;
+         }
 
          OpenProgressBar();
-         if (flag) {
-
-             var RollNumber=$("#TicketBox1").val();
-             var divpdis = "/Admin/Dashboard/CheckResultDataSearch?RollNumber=";
-             $("#pagedetailssearch").load(divpdis + RollNumber, function () {
-                 CloseProgessBar();
-
-             });
-
-         };
+         var divpdis = "/Admin/Dashboard/CheckResultDataSearch?RollNumber=";
+         $("#pagedetailssearch").load(divpdis + encodeURIComponent(RollNumber), function () {
+             CloseProgessBar();
+         });
      }
 
 

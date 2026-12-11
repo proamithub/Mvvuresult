@@ -54,7 +54,7 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
         }
         public string GetClientIp()
         {
-            string _ipAddress = HttpContext.Connection.RemoteIpAddress.ToString();
+            string _ipAddress = HttpContext.Connection.RemoteIpAddress?.ToString() ?? string.Empty;
             if (_ipAddress.Contains("::1"))
                 _ipAddress = "127.0.0.1";
 
@@ -140,8 +140,13 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
         {
             try
             {
-                COURSE_MASTER_AM_DTO_DASH data = new COURSE_MASTER_AM_DTO_DASH();
-                data = await UOF.IAdminMaster.GET_COURSE_MASTER_AM("", (int)CurrentUser.UserId, Page, Search);
+                var adminMaster = UOF.IAdminMaster;
+                var courseTask = adminMaster.GET_COURSE_MASTER_AM("", (int)CurrentUser.UserId, Page, Search);
+                var manageTask = adminMaster.GET_MANAGECOURSEMASTER_AM("", (int)CurrentUser.UserId);
+                await Task.WhenAll(courseTask, manageTask);
+
+                COURSE_MASTER_AM_DTO_DASH data = courseTask.Result ?? new COURSE_MASTER_AM_DTO_DASH();
+                data.CourseMainList = manageTask.Result?.COURSE_MASTER_MAIN_LIST ?? new List<COURSE_MASTER_MAIN_DTO>();
                 ViewBag.Search = Search;
                 return View(data);
             }
@@ -1014,31 +1019,61 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
         [Route("~/correction_form_view")]
         public async Task<IActionResult> Correction_Form_View()
         {
+            STUDENT_DATA_DASH_AM data = new STUDENT_DATA_DASH_AM();
             try
             {
-                STUDENT_DATA_DASH_AM data = new STUDENT_DATA_DASH_AM();
                 var sdd = Session.GetObject<string>("edata");
-                var datae = AESEncription.Base64Decode(sdd);
-                if (!string.IsNullOrEmpty(datae))
+                if (!string.IsNullOrEmpty(sdd))
                 {
-                    var s = datae.Split('_');
+                    var datae = AESEncription.Base64Decode(sdd);
+                    if (!string.IsNullOrEmpty(datae))
+                    {
+                        var s = datae.Split('_');
+                        if (s.Length >= 2)
+                        {
+                            var res = s[0];
+                            var mas = s[1];
 
-                    var res = s[0];
-                    var mas = s[1];
-
-                    data = await UOF.IAdminMaster.GET_CORRECTION_FORM_VIEW_AM("", (int)CurrentUser.UserId, res, mas);
-                    return View(data);
+                            data = await UOF.IAdminMaster.GET_CORRECTION_FORM_VIEW_AM("", (int)CurrentUser.UserId, res, mas);
+                            return View(data ?? new STUDENT_DATA_DASH_AM());
+                        }
+                    }
                 }
-
-
-
             }
             catch (Exception e)
             {
                 Log.Information("course page!" + e);
             }
-            return View();
+            return View(data);
 
+        }
+        [HttpPost]
+        public async Task<IActionResult> SaveCorrectionMarks([FromBody] List<CorrectionMarksUpdateDTO> rows)
+        {
+            try
+            {
+                if (rows == null || rows.Count == 0)
+                {
+                    return Json(new { res = "error", msg = "No marks rows provided." });
+                }
+
+                var userId = (int)(CurrentUser?.UserId ?? 0);
+                var userName = CurrentUser?.Name ?? string.Empty;
+                var ipAddress = GetClientIp();
+
+                FormResponse data = await UOF.IAdminMaster.SaveCorrectionMarks("", userId, userName, ipAddress, rows);
+                if (data.ResponseCode == 1 && data.ResponseMessage == "Yes")
+                {
+                    return Json(new { res = "ok" });
+                }
+
+                return Json(new { res = "error", msg = string.IsNullOrWhiteSpace(data.ResponseMessage) ? "Failed to update marks." : data.ResponseMessage });
+            }
+            catch (Exception e)
+            {
+                Log.Information("SaveCorrectionMarks error: " + e);
+                return Json(new { res = "error", msg = e.Message });
+            }
         }
         public async Task<IActionResult> Approve_Correction(int Page = 1, string Search = null)
         {

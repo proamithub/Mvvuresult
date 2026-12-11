@@ -84,7 +84,7 @@ namespace MVVU_RESULT_MODEL.DTO
         public string SUBJECT_NAME { get; set; }
         public string PAPER_NAME { get; set; }
         public int? THEORY_OBT { get; set; }
-        public int INTERNAL_OBT { get; set; }
+        public int? INTERNAL_OBT { get; set; }
         public int? SESSIONAL_OBT { get; set; }
         public int? TOTAL_OBT { get; set; }
         public string PAPER_STATUS { get; set; }
@@ -148,6 +148,16 @@ namespace MVVU_RESULT_MODEL.DTO
         public int SrNo { get; set; }
 
 
+    }
+
+    public class CorrectionMarksUpdateDTO
+    {
+        public int RESULT_ID { get; set; }
+        public int MARKS_ID { get; set; }
+        public string? SUBJECT_NAME { get; set; }
+        public int? THEORY_OBT { get; set; }
+        public int? INTERNAL_OBT { get; set; }
+        public int? SESSIONAL_OBT { get; set; }
     }
 
 

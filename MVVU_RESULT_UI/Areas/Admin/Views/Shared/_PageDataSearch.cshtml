@@ -185,12 +185,10 @@
 }
 
 <script>
-    $('#stdtable').on('click', 'tr', function () {
-
-         var edata = $(this).data('edata');
-         //alert(edata)
-                    var paperediturl = '/admin/dashboard/correction_form?edata=' + edata;
-                 window.open(paperediturl, '_self'); // Opens in a new tab
-         });
-
+    $('#stdtable').on('click', 'tbody tr', function () {
+        var edata = $(this).data('edata');
+        if (!edata) return;
+        var paperediturl = '/admin/dashboard/correction_form?edata=' + encodeURIComponent(edata);
+        window.open(paperediturl, '_self');
+    });
 </script>

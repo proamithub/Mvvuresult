@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "4QapQ0sOOyE=",
+  "dgSpecHash": "l1iQ5qGEV6U=",
   "success": true,
-  "projectFilePath": "D:\\MVVU_RESULT\\SMS_MAILAPP\\SMS_MAILAPP.csproj",
+  "projectFilePath": "D:\\vrs\\Helpdesk\\Mvvuresult\\SMS_MAILAPP\\SMS_MAILAPP.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.configuration\\8.0.0\\microsoft.extensions.configuration.8.0.0.nupkg.sha512",
     "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.configuration.abstractions\\8.0.0\\microsoft.extensions.configuration.abstractions.8.0.0.nupkg.sha512",

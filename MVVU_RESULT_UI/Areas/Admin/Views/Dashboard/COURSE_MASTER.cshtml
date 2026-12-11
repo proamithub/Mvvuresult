@@ -271,20 +271,31 @@
             <div class="modal-body">
                 <div class="container text-center">
                     <div class="row">
-                        <div class="col-sm-2">
-                            <span class="" style="width:120px">CourseID Main</span>
-                            <input type="number" id="P_CourseIDMain" class="form-control" min="0" value="0">
+                        <div class="col-sm-5 text-left">
+                            <div class="text-center">
+                                <span class="" style="width:120px">CourseID Main</span>
+                            </div>
+                            <select id="P_CourseIDMain" class="form-control" style="width: 100%;">
+                                <option value="0">--Select Course Main--</option>
+                                @if (Model?.CourseMainList != null)
+                                {
+                                    foreach (var item in Model.CourseMainList)
+                                    {
+                                        <option value="@item.COURSE_ID_MAIN">@item.COURSE_ID_MAIN - @item.COURSE_NAME_MAIN</option>
+                                    }
+                                }
+                            </select>
                             <span id="P_CourseIDMainSpan" class="text-danger w-100 float-end errorfont"></span>
                         </div>
-                        <div class=" col-sm-2">
+                        <div class="col-sm-2">
                             <span class="" style="width:120px">Semester</span>
                             <input type="number" id="P_Semester" class="form-control" min="0" max="8" value="0">
-                            <span id="P_SemesterSpan" class="text-danger w-100 float-end" errorfont></span>
+                            <span id="P_SemesterSpan" class="text-danger w-100 float-end errorfont"></span>
                         </div>
-                        <div class="col-sm-8">
+                        <div class="col-sm-5">
                             <span class="" style="width:120px">Roll Nos</span>
                             <input type="text" id="Rolls" class="form-control" placeholder="roll1,roll2">
-                            <span id="RollsSpan" class="text-danger w-100 float-end" errorfont></span>
+                            <span id="RollsSpan" class="text-danger w-100 float-end errorfont"></span>
                         </div>
 
                         <div class="col-sm-8">
@@ -311,7 +322,7 @@
                             <br />
                             <input class="form-check-input checkboxsize" type="checkbox" name="P2P" id="P2P">
                             <label class="form-check-label p-1" for="P2P">
-                                Practial to Practial
+                                Practical to Practical
                             </label>
                         </div>
                         <div class=" col-sm-3">
@@ -326,21 +337,21 @@
                             <br />
                             <input class="form-check-input checkboxsize" type="checkbox" name="P2I" id="P2I">
                             <label class="form-check-label p-1" for="P2I">
-                                Practial to Internal
+                                Practical to Internal
                             </label>
                         </div>
                         <div class=" col-sm-3">
                             <br />
                             <input class="form-check-input checkboxsize" type="checkbox" name="P2S" id="P2S">
                             <label class="form-check-label p-1" for="P2S">
-                                Practial to Sessional
+                                Practical to Sessional
                             </label>
                         </div>
                         <div class=" col-sm-3">
                             <br />
                             <input class="form-check-input checkboxsize" type="checkbox" name="I2P" id="I2P">
                             <label class="form-check-label p-1" for="I2P">
-                                Internal to Practial
+                                Internal to Practical
                             </label>
                         </div>
                         <div class=" col-sm-3">
@@ -354,7 +365,7 @@
                             <br />
                             <input class="form-check-input checkboxsize" type="checkbox" name="S2P" id="S2P">
                             <label class="form-check-label p-1" for="S2P">
-                                Sessional to Practial
+                                Sessional to Practical
                             </label>
                         </div>
                     </div>
@@ -485,6 +496,13 @@
             window.open(paperediturl, '_self'); // Opens in a new tab
         });
 
+
+        $(function () {
+            $('#P_CourseIDMain').select2({
+                dropdownParent: $('#FormIntPracModel'),
+                width: '100%'
+            });
+        });
 
         function SubmitFormSerial() { $('#Serialmodel').modal('show'); }
         function SubmitFormMaster() { $('#MasterMarksmodel').modal('show'); }
@@ -630,8 +648,8 @@
         function SaveFormIntPracModel() {
             flag = true;
 
-            if ($("#P_CourseIDMain").val() == "" || $("#P_CourseIDMain").val() == "0") {
-                $("#P_CourseIDMainSpan").html('Please Enter Course Main Code')
+            if (!$("#P_CourseIDMain").val() || $("#P_CourseIDMain").val() == "0") {
+                $("#P_CourseIDMainSpan").html('Please Select Course Main')
                 flag = false;
             }
             else {

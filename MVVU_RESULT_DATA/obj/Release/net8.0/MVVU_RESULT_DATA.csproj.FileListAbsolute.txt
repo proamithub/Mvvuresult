@@ -12,3 +12,16 @@ D:\MVVU_RESULT\MVVU_RESULT_DATA\obj\Release\net8.0\refint\MVVU_RESULT_DATA.dll
 D:\MVVU_RESULT\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.pdb
 D:\MVVU_RESULT\MVVU_RESULT_DATA\obj\Release\net8.0\ref\MVVU_RESULT_DATA.dll
 D:\MVVU_RESULT\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RES.34DBBF67.Up2Date
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\bin\Release\net8.0\MVVU_RESULT_DATA.deps.json
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\bin\Release\net8.0\MVVU_RESULT_DATA.dll
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\bin\Release\net8.0\MVVU_RESULT_DATA.pdb
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.csproj.AssemblyReference.cache
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.GeneratedMSBuildEditorConfig.editorconfig
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.AssemblyInfoInputs.cache
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.AssemblyInfo.cs
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.csproj.CoreCompileInputs.cache
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.sourcelink.json
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.dll
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\refint\MVVU_RESULT_DATA.dll
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\MVVU_RESULT_DATA.pdb
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_DATA\obj\Release\net8.0\ref\MVVU_RESULT_DATA.dll

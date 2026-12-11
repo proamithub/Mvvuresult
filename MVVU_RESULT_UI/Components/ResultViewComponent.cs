@@ -90,7 +90,7 @@ namespace MVVU_RESULT_UI.ViewComponents
                                 return View("/views/components/_Result_BPES.cshtml", adminData);
                             case "MPES":
                                 return View("/views/components/_Result_MPES.cshtml", adminData);
-                            case "Edu_II":
+                            case "Edu_2":
                                 return View("/views/components/_Result_Edu2.cshtml", adminData);
                             case "Edu_IV":
                                 return View("/views/components/_Result_Edu4.cshtml", adminData);

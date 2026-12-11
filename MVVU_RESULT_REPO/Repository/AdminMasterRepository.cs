@@ -2087,12 +2087,19 @@ namespace MVVU_RESULT_REPO
                   commandType: CommandType.StoredProcedure);
 
                 var lst1 = await multi.ReadAsync<STUDENT_DATA_AM>();
-                var lst2 = await multi.ReadAsync<STUDENT_DATA_MARKS_AM>();
-                var lst3 = await multi.ReadAsync<STUDENT_DATA_RESULT_AM>();
+                d.STDDATA = lst1.FirstOrDefault();
 
-                d.STDDATA = lst1.ToList()[0];
-                d.STDMARKSLIST = lst2.ToList();
-                d.STDRESULTLIST = lst3.ToList()[0];
+                if (!multi.IsConsumed)
+                {
+                    var lst2 = await multi.ReadAsync<STUDENT_DATA_MARKS_AM>();
+                    d.STDMARKSLIST = lst2.ToList();
+                }
+
+                if (!multi.IsConsumed)
+                {
+                    var lst3 = await multi.ReadAsync<STUDENT_DATA_RESULT_AM>();
+                    d.STDRESULTLIST = lst3.FirstOrDefault();
+                }
 
             }
             catch (Exception e)
@@ -2104,6 +2111,39 @@ namespace MVVU_RESULT_REPO
                 await con.CloseAsync();
             }
             return d;
+        }
+        public async Task<FormResponse> SaveCorrectionMarks(string flag, int userId, string userName, string ipAddress, List<CorrectionMarksUpdateDTO> rows)
+        {
+            FormResponse response = new();
+            await using var con = new SqlConnection(_connectionStringResult);
+            await con.OpenAsync();
+            try
+            {
+                var paramList = new
+                {
+                    Flag = flag ?? string.Empty,
+                    UserId = userId,
+                    UserName = userName ?? string.Empty,
+                    IpAddress = ipAddress ?? string.Empty,
+                    MarksJson = JsonConvert.SerializeObject(rows)
+                };
+                var data = await con.QueryAsync<FormResponse>(
+                    "UPDATE_CORRECTION_MARKS_AM",
+                    paramList,
+                    commandTimeout: 0,
+                    commandType: CommandType.StoredProcedure);
+                response = data.FirstOrDefault() ?? new FormResponse();
+            }
+            catch (Exception e)
+            {
+                response.ResponseCode = 0;
+                response.ResponseMessage = e.Message;
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return response;
         }
         public async Task<FormResponse> LoginLog(int AdminId, string Name, string ipAddressName)
         {

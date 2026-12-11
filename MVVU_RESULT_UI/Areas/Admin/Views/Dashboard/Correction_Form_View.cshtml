@@ -1,99 +1,290 @@
 ﻿@using System.Security.Claims
 @model MVVU_RESULT_MODEL.DTO.STUDENT_DATA_DASH_AM
 @{
-    ViewData["Title"] = "FORM";
-    ViewData["ActiveMenu"] = "Correction_Form";
+    ViewData["Title"] = "Correction Form";
+    ViewData["ActiveMenu"] = "Search_Form";
     ViewData["ActiveGroup"] = "EditMenu";
-    var sdata = Model.STDDATA;
+
+    var sdata = Model?.STDDATA;
+    var marksList = Model?.STDMARKSLIST ?? new List<MVVU_RESULT_MODEL.DTO.STUDENT_DATA_MARKS_AM>();
+    var firstMark = marksList.FirstOrDefault();
 }
+
 <div class="content-wrapper">
-
     <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0">Marksheet Correction</h1>
+                </div>
+                <div class="col-sm-6 text-right">
+                    <a href="/admin/dashboard/search_form" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Search
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
-
 
     <section class="content">
         <div class="container-fluid">
-            <div class="row">
-
-                <div class="col-md-12">   
-
-                    <div class="card card-info">
-                        <div class="card-header">
-                            <h3 class="card-title">MARKSHEET CORRECTION </h3>
-                        </div>
-
-
-                        <form class="form-horizontal">
-                            <div class="card-body">
-                                <div class="col-md-12 row">
-                                <div class="col-md-5">
-                                <div class="form-group row">
-                                    <label for="inputEmail3" class="col-sm-3 col-form-label">ENROLL.NO</label>
-                                    <div class="col-sm-9">
-                                                <input type="text" class="form-control" id="inputEmail3" placeholder="Email" value="@sdata.ENROLLMENT_NO">
-                                    </div>
-                                </div>
-                                <div class="form-group row">
-                                    <label for="inputPassword3" class="col-sm-3 col-form-label">Password</label>
-                                    <div class="col-sm-9">
-                                        <input type="password" class="form-control" id="inputPassword3" placeholder="Password">
-                                    </div>
-                                </div>
-                               
-                                </div>
-                                <div class="col-md-5">
-                                    <div class="form-group row">
-                                        <label for="inputEmail3" class="col-sm-3 col-form-label">Email</label>
-                                        <div class="col-sm-9">
-                                            <input type="email" class="form-control" id="inputEmail3" placeholder="Email">
-                                        </div>
-                                    </div>
-                                    <div class="form-group row">
-                                        <label for="inputPassword3" class="col-sm-3 col-form-label">Password</label>
-                                        <div class="col-sm-9">
-                                            <input type="password" class="form-control" id="inputPassword3" placeholder="Password">
-                                        </div>
-                                    </div>
-
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="card-footer">
-                                <button type="submit" class="btn btn-info">Sign in</button>
-                                <button type="submit" class="btn btn-default float-right">Cancel</button>
-                            </div>
-
-                        </form>
+            @if (sdata == null && marksList.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    Record not found or session expired. Please search the Roll No again from
+                    <a href="/admin/dashboard/search_form" class="alert-link">Search Form</a>.
+                </div>
+            }
+            else
+            {
+                <div class="card card-info">
+                    <div class="card-header">
+                        <h3 class="card-title">Student Details</h3>
                     </div>
-
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Roll No:</strong> @(firstMark?.ROLL_NO ?? "-")
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Enrollment No:</strong> @(sdata?.ENROLLMENT_NO ?? "-")
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Student Name:</strong> @(sdata?.STUDENT_NAME ?? "-")
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Father Name:</strong> @(sdata?.FATHER_NAME ?? "-")
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-3">
+                                <strong>DOB:</strong> @(sdata?.DOB.HasValue == true ? sdata.DOB.Value.ToString("dd MMM yyyy") : "-")
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Session:</strong> @(firstMark?.SESSION ?? "-")
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Year / Sem:</strong> @(firstMark?.YEAR_SEM?.ToString() ?? "-") (@(firstMark?.EXAM_TYPE ?? "-"))
+                            </div>
+                            <div class="col-md-3">
+                                <strong>Result ID:</strong> @(firstMark?.RESULT_ID.ToString() ?? "-")
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-
-                <div class="col-md-6">
-
-                   
-
-                    
-
-                    
-
-                    
-
+                <div class="card card-primary">
+                    <div class="card-header">
+                        <h3 class="card-title">Marks List (Total Papers: @marksList.Count)</h3>
+                    </div>
+                    <div class="card-body table-responsive p-0">
+                        <table id="correctionMarksTable" class="table table-bordered table-striped table-sm text-nowrap mb-0">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Paper Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Paper Name</th>
+                                    <th>Type</th>
+                                    <th>Theory Obt</th>
+                                    <th>Internal Obt</th>
+                                    <th>Sessional Obt</th>
+                                    <th>Total Obt</th>
+                                    <th>Status / Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (marksList.Count > 0)
+                                {
+                                    int idx = 1;
+                                    foreach (var item in marksList)
+                                    {
+                                        <tr data-result-id="@item.RESULT_ID"
+                                            data-marks-id="@item.MARKS_ID"
+                                            data-subject-was-null="@(item.SUBJECT_NAME == null ? "1" : "0")">
+                                            <td class="align-middle">@idx</td>
+                                            <td class="align-middle">@item.PAPER_CODE</td>
+                                            <td class="align-middle">
+                                                <input type="text"
+                                                       class="form-control form-control-sm inp-subject-name"
+                                                       value="@item.SUBJECT_NAME"
+                                                       maxlength="200"
+                                                       style="min-width: 220px;" />
+                                            </td>
+                                            <td class="align-middle text-wrap" style="min-width: 200px;">@item.PAPER_NAME</td>
+                                            <td class="align-middle">@item.SUBJECT_TYPE</td>
+                                            <td class="align-middle">
+                                                <input type="number"
+                                                       class="form-control form-control-sm inp-theory"
+                                                       value="@item.THEORY_OBT"
+                                                       style="min-width: 90px;" />
+                                                @if (item.THEORY_MAX.HasValue)
+                                                {
+                                                    <small class="text-muted">Max: @item.THEORY_MAX</small>
+                                                }
+                                            </td>
+                                            <td class="align-middle">
+                                                <input type="number"
+                                                       class="form-control form-control-sm inp-internal"
+                                                       value="@item.INTERNAL_OBT"
+                                                       style="min-width: 90px;" />
+                                                @if (item.INTERNAL_MAX.HasValue)
+                                                {
+                                                    <small class="text-muted">Max: @item.INTERNAL_MAX</small>
+                                                }
+                                            </td>
+                                            <td class="align-middle">
+                                                <input type="number"
+                                                       class="form-control form-control-sm inp-sessional"
+                                                       value="@item.SESSIONAL_OBT"
+                                                       style="min-width: 90px;" />
+                                                @if (item.SESSIONAL_MAX.HasValue)
+                                                {
+                                                    <small class="text-muted">Max: @item.SESSIONAL_MAX</small>
+                                                }
+                                            </td>
+                                            <td class="align-middle text-center">@item.TOTAL_OBT</td>
+                                            <td class="align-middle">
+                                                @(string.IsNullOrWhiteSpace(item.PAPER_STATUS) ? "-" : item.PAPER_STATUS)
+                                                @if (!string.IsNullOrWhiteSpace(item.GRADE))
+                                                {
+                                                    <span> / @item.GRADE</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                        idx++;
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="10" class="text-center text-muted py-3">No marks records found.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer clearfix">
+                        <a href="/admin/dashboard/search_form" class="btn btn-default">Back</a>
+                        @if (marksList.Count > 0)
+                        {
+                            <button type="button" id="btnSaveAll" class="btn btn-primary float-right" onclick="SaveAllMarks()">
+                                <i class="fas fa-save"></i> Save All
+                            </button>
+                        }
+                    </div>
                 </div>
-
-            </div>
-
+            }
         </div>
     </section>
-
 </div>
 
-<script>
-    // function pagechange(p) {
+@section scripts {
+    <script>
+        function parseNullableInt(val) {
+            if (val === null || val === undefined) return null;
+            var trimmed = String(val).trim();
+            if (trimmed === "") return null;
+            var num = Number(trimmed);
+            if (!Number.isInteger(num)) {
+                return NaN;
+            }
+            return num;
+        }
 
-    //     $("#Page").val(p);
-    //     $("#formIndex").submit();
-    // }
-</script>
+        function showAlert(icon, title, text) {
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    position: 'center',
+                    icon: icon,
+                    title: title,
+                    text: text || ''
+                });
+            } else {
+                alert(title + (text ? ': ' + text : ''));
+            }
+        }
+
+        function SaveAllMarks() {
+            var rows = [];
+            var invalidRow = null;
+
+            $('#correctionMarksTable tbody tr[data-marks-id]').each(function () {
+                var $tr = $(this);
+                var resultId = parseInt($tr.attr('data-result-id'), 10);
+                var marksId = parseInt($tr.attr('data-marks-id'), 10);
+                var rawSubject = ($tr.find('.inp-subject-name').val() || '').trim();
+                var subjectWasNull = $tr.attr('data-subject-was-null') === '1';
+                var subjectName = (rawSubject === '' && subjectWasNull) ? null : rawSubject;
+                var theoryObt = parseNullableInt($tr.find('.inp-theory').val());
+                var internalObt = parseNullableInt($tr.find('.inp-internal').val());
+                var sessionalObt = parseNullableInt($tr.find('.inp-sessional').val());
+
+                if (Number.isNaN(theoryObt) || Number.isNaN(internalObt) || Number.isNaN(sessionalObt)) {
+                    invalidRow = $tr.find('td:first').text().trim();
+                    return false;
+                }
+
+                rows.push({
+                    RESULT_ID: resultId,
+                    MARKS_ID: marksId,
+                    SUBJECT_NAME: subjectName,
+                    THEORY_OBT: theoryObt,
+                    INTERNAL_OBT: internalObt,
+                    SESSIONAL_OBT: sessionalObt
+                });
+            });
+
+            if (invalidRow !== null) {
+                showAlert('warning', 'Invalid Marks', 'Row #' + invalidRow + ' me valid integer number dalein.');
+                return;
+            }
+
+            if (rows.length === 0) {
+                showAlert('warning', 'No Data', 'Update karne ke liye koi marks row nahi hai.');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to save all marks changes?')) {
+                return;
+            }
+
+            var $btn = $('#btnSaveAll');
+            var originalHtml = $btn.html();
+
+            $.ajax({
+                type: 'POST',
+                url: '/Admin/Dashboard/SaveCorrectionMarks',
+                data: JSON.stringify(rows),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                beforeSend: function () {
+                    $btn.prop('disabled', true).text('Saving...');
+                },
+                success: function (response) {
+                    if (response && response.res === 'ok') {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                position: 'center',
+                                icon: 'success',
+                                title: 'Successfully Updated!',
+                                showConfirmButton: false,
+                                timer: 2000
+                            });
+                        } else {
+                            alert('Successfully Updated!');
+                        }
+                        setTimeout(function () { window.location.reload(); }, 1500);
+                    } else {
+                        $btn.prop('disabled', false).html(originalHtml);
+                        showAlert('error', 'Update Failed', (response && response.msg) ? response.msg : 'Failed to update marks.');
+                    }
+                },
+                error: function (xhr) {
+                    $btn.prop('disabled', false).html(originalHtml);
+                    showAlert('error', 'Server Error', xhr.responseText || 'Request failed.');
+                }
+            });
+        }
+    </script>
+}
