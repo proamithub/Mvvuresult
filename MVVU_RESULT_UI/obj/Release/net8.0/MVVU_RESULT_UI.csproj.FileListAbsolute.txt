@@ -1226,3 +1226,4 @@ D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Release\net8.0\MVVU_RESULT_UI.pdb
 D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Release\net8.0\MVVU_RESULT_UI.genruntimeconfig.cache
 D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Release\net8.0\ref\MVVU_RESULT_UI.dll
 D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Release\net8.0\staticwebassets.upToDateCheck.txt
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Release\net8.0\scopedcss\scopedcss.cache

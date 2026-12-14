@@ -22,7 +22,8 @@
         "runtime": {
           "lib/net8.0/Dapper.dll": {
             "assemblyVersion": "2.0.0.0",
-            "fileVersion": "2.1.72.10375"
+            "fileVersion": "2.1.72.10375",
+            "localPath": "Dapper.dll"
           }
         }
       },
@@ -37,7 +38,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Antiforgery.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Antiforgery.dll"
           }
         }
       },
@@ -50,7 +52,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Authentication.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Authentication.Abstractions.dll"
           }
         }
       },
@@ -63,7 +66,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Authentication.Core.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Authentication.Core.dll"
           }
         }
       },
@@ -75,7 +79,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Authorization.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Authorization.dll"
           }
         }
       },
@@ -87,7 +92,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Authorization.Policy.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Authorization.Policy.dll"
           }
         }
       },
@@ -95,7 +101,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Cryptography.Internal.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25010"
+            "fileVersion": "2.3.0.25010",
+            "localPath": "Microsoft.AspNetCore.Cryptography.Internal.dll"
           }
         }
       },
@@ -112,7 +119,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.DataProtection.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.DataProtection.dll"
           }
         }
       },
@@ -120,7 +128,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.DataProtection.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.DataProtection.Abstractions.dll"
           }
         }
       },
@@ -128,7 +137,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Diagnostics.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Diagnostics.Abstractions.dll"
           }
         }
       },
@@ -141,7 +151,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Hosting.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Hosting.Abstractions.dll"
           }
         }
       },
@@ -153,7 +164,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Hosting.Server.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Hosting.Server.Abstractions.dll"
           }
         }
       },
@@ -161,7 +173,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Html.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Html.Abstractions.dll"
           }
         }
       },
@@ -176,7 +189,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Http.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Http.dll"
           }
         }
       },
@@ -187,7 +201,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Http.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Http.Abstractions.dll"
           }
         }
       },
@@ -200,7 +215,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Http.Extensions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Http.Extensions.dll"
           }
         }
       },
@@ -212,7 +228,8 @@
         "runtime": {
           "lib/net5.0/Microsoft.AspNetCore.Http.Features.dll": {
             "assemblyVersion": "5.0.0.0",
-            "fileVersion": "5.0.1722.21507"
+            "fileVersion": "5.0.1722.21507",
+            "localPath": "Microsoft.AspNetCore.Http.Features.dll"
           }
         }
       },
@@ -223,7 +240,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.JsonPatch.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.JsonPatch.dll"
           }
         }
       },
@@ -235,7 +253,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Mvc.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Mvc.Abstractions.dll"
           }
         }
       },
@@ -257,7 +276,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Mvc.Core.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Mvc.Core.dll"
           }
         }
       },
@@ -269,7 +289,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Mvc.DataAnnotations.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Mvc.DataAnnotations.dll"
           }
         }
       },
@@ -281,7 +302,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Mvc.Formatters.Json.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Mvc.Formatters.Json.dll"
           }
         }
       },
@@ -300,7 +322,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Mvc.ViewFeatures.dll": {
             "assemblyVersion": "2.3.9.0",
-            "fileVersion": "2.3.9.26007"
+            "fileVersion": "2.3.9.26007",
+            "localPath": "Microsoft.AspNetCore.Mvc.ViewFeatures.dll"
           }
         }
       },
@@ -311,7 +334,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.ResponseCaching.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.ResponseCaching.Abstractions.dll"
           }
         }
       },
@@ -326,7 +350,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Routing.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Routing.dll"
           }
         }
       },
@@ -337,7 +362,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.Routing.Abstractions.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.Routing.Abstractions.dll"
           }
         }
       },
@@ -348,7 +374,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.AspNetCore.WebUtilities.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.AspNetCore.WebUtilities.dll"
           }
         }
       },
@@ -356,7 +383,8 @@
         "runtime": {
           "lib/netstandard1.3/Microsoft.DotNet.PlatformAbstractions.dll": {
             "assemblyVersion": "2.1.0.0",
-            "fileVersion": "2.1.0.0"
+            "fileVersion": "2.1.0.0",
+            "localPath": "Microsoft.DotNet.PlatformAbstractions.dll"
           }
         }
       },
@@ -369,7 +397,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.EntityFrameworkCore.dll"
           }
         }
       },
@@ -377,7 +406,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.EntityFrameworkCore.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.EntityFrameworkCore.Abstractions.dll"
           }
         }
       },
@@ -388,7 +418,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Caching.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.Extensions.Caching.Abstractions.dll"
           }
         }
       },
@@ -403,7 +434,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Caching.Memory.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.Extensions.Caching.Memory.dll"
           }
         }
       },
@@ -414,7 +446,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.Extensions.Configuration.Abstractions.dll"
           }
         }
       },
@@ -425,7 +458,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.DependencyInjection.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "Microsoft.Extensions.DependencyInjection.dll"
           }
         }
       },
@@ -433,7 +467,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "Microsoft.Extensions.DependencyInjection.Abstractions.dll"
           }
         }
       },
@@ -445,7 +480,8 @@
         "runtime": {
           "lib/netstandard1.6/Microsoft.Extensions.DependencyModel.dll": {
             "assemblyVersion": "2.1.0.0",
-            "fileVersion": "2.1.0.0"
+            "fileVersion": "2.1.0.0",
+            "localPath": "Microsoft.Extensions.DependencyModel.dll"
           }
         }
       },
@@ -457,7 +493,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Diagnostics.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "Microsoft.Extensions.Diagnostics.Abstractions.dll"
           }
         }
       },
@@ -468,7 +505,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.FileProviders.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.Extensions.FileProviders.Abstractions.dll"
           }
         }
       },
@@ -483,7 +521,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Hosting.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "Microsoft.Extensions.Hosting.Abstractions.dll"
           }
         }
       },
@@ -497,7 +536,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Localization.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1124.52116"
+            "fileVersion": "8.0.1124.52116",
+            "localPath": "Microsoft.Extensions.Localization.dll"
           }
         }
       },
@@ -505,7 +545,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Localization.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1124.52116"
+            "fileVersion": "8.0.1124.52116",
+            "localPath": "Microsoft.Extensions.Localization.Abstractions.dll"
           }
         }
       },
@@ -518,7 +559,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Logging.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.Extensions.Logging.dll"
           }
         }
       },
@@ -529,7 +571,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Logging.Abstractions.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "Microsoft.Extensions.Logging.Abstractions.dll"
           }
         }
       },
@@ -537,7 +580,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.ObjectPool.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1124.52116"
+            "fileVersion": "8.0.1124.52116",
+            "localPath": "Microsoft.Extensions.ObjectPool.dll"
           }
         }
       },
@@ -549,7 +593,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Options.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.224.6711"
+            "fileVersion": "8.0.224.6711",
+            "localPath": "Microsoft.Extensions.Options.dll"
           }
         }
       },
@@ -557,7 +602,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.Primitives.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "Microsoft.Extensions.Primitives.dll"
           }
         }
       },
@@ -569,7 +615,8 @@
         "runtime": {
           "lib/net8.0/Microsoft.Extensions.WebEncoders.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1124.52116"
+            "fileVersion": "8.0.1124.52116",
+            "localPath": "Microsoft.Extensions.WebEncoders.dll"
           }
         }
       },
@@ -580,7 +627,8 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.Net.Http.Headers.dll": {
             "assemblyVersion": "2.3.0.0",
-            "fileVersion": "2.3.0.25014"
+            "fileVersion": "2.3.0.25014",
+            "localPath": "Microsoft.Net.Http.Headers.dll"
           }
         }
       },
@@ -588,7 +636,8 @@
         "runtime": {
           "lib/netstandard2.0/Newtonsoft.Json.dll": {
             "assemblyVersion": "13.0.0.0",
-            "fileVersion": "13.0.1.25517"
+            "fileVersion": "13.0.1.25517",
+            "localPath": "Newtonsoft.Json.dll"
           }
         }
       },
@@ -599,7 +648,8 @@
         "runtime": {
           "lib/netstandard2.0/Newtonsoft.Json.Bson.dll": {
             "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.2.22727"
+            "fileVersion": "1.0.2.22727",
+            "localPath": "Newtonsoft.Json.Bson.dll"
           }
         }
       },
@@ -615,7 +665,8 @@
           "runtimes/win-arm64/native/sni.dll": {
             "rid": "win-arm64",
             "assetType": "native",
-            "fileVersion": "4.6.25512.1"
+            "fileVersion": "4.6.25512.1",
+            "localPath": "runtimes/win-arm64/native/sni.dll"
           }
         }
       },
@@ -624,7 +675,8 @@
           "runtimes/win-x64/native/sni.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "4.6.25512.1"
+            "fileVersion": "4.6.25512.1",
+            "localPath": "runtimes/win-x64/native/sni.dll"
           }
         }
       },
@@ -633,7 +685,8 @@
           "runtimes/win-x86/native/sni.dll": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "4.6.25512.1"
+            "fileVersion": "4.6.25512.1",
+            "localPath": "runtimes/win-x86/native/sni.dll"
           }
         }
       },
@@ -645,7 +698,8 @@
         "runtime": {
           "lib/net8.0/System.Configuration.ConfigurationManager.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "System.Configuration.ConfigurationManager.dll"
           }
         }
       },
@@ -656,7 +710,8 @@
         "runtime": {
           "lib/net8.0/System.Data.SqlClient.dll": {
             "assemblyVersion": "4.6.1.6",
-            "fileVersion": "4.900.126.11103"
+            "fileVersion": "4.900.126.11103",
+            "localPath": "System.Data.SqlClient.dll"
           }
         },
         "runtimeTargets": {
@@ -664,13 +719,15 @@
             "rid": "unix",
             "assetType": "runtime",
             "assemblyVersion": "4.6.1.6",
-            "fileVersion": "4.900.126.11103"
+            "fileVersion": "4.900.126.11103",
+            "localPath": "runtimes/unix/lib/net8.0/System.Data.SqlClient.dll"
           },
           "runtimes/win/lib/net8.0/System.Data.SqlClient.dll": {
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "4.6.1.6",
-            "fileVersion": "4.900.126.11103"
+            "fileVersion": "4.900.126.11103",
+            "localPath": "runtimes/win/lib/net8.0/System.Data.SqlClient.dll"
           }
         }
       },
@@ -678,7 +735,8 @@
         "runtime": {
           "lib/net8.0/System.Diagnostics.EventLog.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "System.Diagnostics.EventLog.dll"
           }
         },
         "runtimeTargets": {
@@ -686,13 +744,15 @@
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "0.0.0.0",
+            "localPath": "runtimes/win/lib/net8.0/System.Diagnostics.EventLog.Messages.dll"
           },
           "runtimes/win/lib/net8.0/System.Diagnostics.EventLog.dll": {
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "runtimes/win/lib/net8.0/System.Diagnostics.EventLog.dll"
           }
         }
       },
@@ -700,7 +760,8 @@
         "runtime": {
           "lib/netcoreapp3.0/System.IO.Pipelines.dll": {
             "assemblyVersion": "5.0.0.1",
-            "fileVersion": "5.0.1522.11506"
+            "fileVersion": "5.0.1522.11506",
+            "localPath": "System.IO.Pipelines.dll"
           }
         }
       },
@@ -708,7 +769,8 @@
         "runtime": {
           "lib/net8.0/System.Security.Cryptography.Pkcs.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "System.Security.Cryptography.Pkcs.dll"
           }
         },
         "runtimeTargets": {
@@ -716,7 +778,8 @@
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "runtimes/win/lib/net8.0/System.Security.Cryptography.Pkcs.dll"
           }
         }
       },
@@ -724,7 +787,8 @@
         "runtime": {
           "lib/net8.0/System.Security.Cryptography.ProtectedData.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103"
+            "fileVersion": "8.0.23.53103",
+            "localPath": "System.Security.Cryptography.ProtectedData.dll"
           }
         }
       },
@@ -735,7 +799,8 @@
         "runtime": {
           "lib/net8.0/System.Security.Cryptography.Xml.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.1024.46610"
+            "fileVersion": "8.0.1024.46610",
+            "localPath": "System.Security.Cryptography.Xml.dll"
           }
         }
       },

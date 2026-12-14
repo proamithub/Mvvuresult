@@ -1226,3 +1226,11 @@ D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\MVVU_RES.9F55D0CB.Up2
 D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\MVVU_RESULT_UI.genruntimeconfig.cache
 D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\ref\MVVU_RESULT_UI.dll
 D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\bin\Debug\net8.0\MVVU_RESULT_UI.runtimeconfig.dev.json
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.lib.module.js
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.js
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\HotReload\Microsoft.NET.Sdk.BlazorWeb.HotReload.BrowserTools.Config.js
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\HotReload\browser-tools-key.public.json
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\HotReload\browser-tools-key.private.json
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\jsmodules\jsmodules.build.manifest.json
+D:\vrs\Helpdesk\Mvvuresult\MVVU_RESULT_UI\obj\Debug\net8.0\scopedcss\scopedcss.cache
