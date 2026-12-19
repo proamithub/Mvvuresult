@@ -129,6 +129,7 @@ namespace MVVU_RESULT_MODEL.DTO
         public string? MIN_MARKS_TOTAL { get; set; }
         
         public string? RESULT { get; set; }
+        public string? TRESULT { get; set; }
         public string? MAX_TOTAL { get; set; }
         public string? MIN_TOTAL { get; set; }
         public string? OBT_TOTAL { get; set; }

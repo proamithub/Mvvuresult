@@ -589,12 +589,15 @@
                                                 </div>
                                                 <p style="padding:0px;margin:5px 0px">
 
+                                                   
+                                                    <p style="padding:0px;margin:5px 0px">
+
                                                     <span style="padding-right:20px">
-                                                        Theory Result :
+                                                         Theory Result :
                                                         <strong>
-                                                            @if (Model.ResultList.Select(x => x.RESULT).FirstOrDefault() != null)
+                                                            @if (Model.ResultList.Select(x => x.TRESULT).FirstOrDefault() != null)
                                                             {
-                                                                @Model.ResultList.Select(x => x.RESULT).FirstOrDefault()
+                                                                        @Model.ResultList.Select(x => x.TRESULT).FirstOrDefault()
                                                             }
                                                             else
                                                             {
@@ -602,6 +605,7 @@
                                                             }
                                                         </strong>
                                                     </span>
+
                                                     @if (Model.CSPList.Any(x => x.PTYPE == "P") == true)
                                                 {
                                                     <span>
@@ -620,6 +624,44 @@
                                                 }
 
                                                 </p>
+                                                      @*   <span style="padding-right:20px">
+                                                            Status :
+                                                            <strong>
+                                                                @if (@result.SEM_NO == "I")
+                                                                {
+                                                                    if (Model.ResultList.Select(c => c.RESULT).FirstOrDefault() == "FAIL")
+
+                                                                    {
+                                                                        <span>PROMOTED WITH BACK</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span>
+                                                                            @Model.ResultList.Select(c => c.RESULT).FirstOrDefault()
+
+                                                                        </span>
+                                                                    }
+                                                                }
+                                                                else
+                                                                {
+
+                                                                    if (Model.IsFinalResultShow == true)
+                                                                    {
+                                                                        if (Model.ResultList.Select(x => x.FINAL_RESULT).FirstOrDefault() != null)
+                                                                        {
+                                                                            @Model.ResultList.Select(x => x.FINAL_RESULT).FirstOrDefault()
+                                                                        }
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        if (Model.ResultList.Select(x => x.RESULT).FirstOrDefault() != null)
+                                                                        {
+                                                                            @Model.ResultList.Select(x => x.RESULT).FirstOrDefault()
+                                                                        }
+                                                                    }
+                                                                }
+                                                            </strong>
+                                                        </span> *@
                                                 @if (Model.SEM_NO == "IV")
                                                 {
                                                     <p style="padding:0px;margin:5px 0px">
