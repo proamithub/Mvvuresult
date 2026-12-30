@@ -257,6 +257,52 @@ namespace MVVU_RESULT_REPO
 
         }
 
+        public async Task<List<string>> GetMasterSessions_AM()
+        {
+            List<string> list = new();
+            await using var con = new SqlConnection(_connectionString);
+            await con.OpenAsync();
+            try
+            {
+                var data = await con.QueryAsync<string>(
+                    "SELECT DISTINCT SESSIONS FROM dbo.SESSION_MASTER WITH (NOLOCK) WHERE SESSIONS IS NOT NULL AND LTRIM(RTRIM(SESSIONS)) <> '' AND ISNULL(ISACTIVE, 1) = 1 ORDER BY SESSIONS DESC",
+                    commandType: CommandType.Text);
+                list = data.ToList();
+            }
+            catch (Exception e)
+            {
+                //
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return list;
+        }
+
+        public async Task<List<string>> GetResultHeldInList_AM()
+        {
+            List<string> list = new();
+            await using var con = new SqlConnection(_connectionStringResult);
+            await con.OpenAsync();
+            try
+            {
+                var data = await con.QueryAsync<string>(
+                    "SELECT DISTINCT HELD_IN FROM dbo.STUDENT_RESULT WITH (NOLOCK) WHERE HELD_IN IS NOT NULL AND LTRIM(RTRIM(HELD_IN)) <> '' ORDER BY HELD_IN DESC",
+                    commandType: CommandType.Text);
+                list = data.ToList();
+            }
+            catch (Exception e)
+            {
+                //
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return list;
+        }
+
         public async Task<FormResponse> SaveCourse_AM(string Flag, COURSE_MASTER_AM_DTO model)
         {
             FormResponse list = new();

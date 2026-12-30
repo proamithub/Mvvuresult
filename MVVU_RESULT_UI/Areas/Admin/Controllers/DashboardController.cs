@@ -143,10 +143,14 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
                 var adminMaster = UOF.IAdminMaster;
                 var courseTask = adminMaster.GET_COURSE_MASTER_AM("", (int)CurrentUser.UserId, Page, Search);
                 var manageTask = adminMaster.GET_MANAGECOURSEMASTER_AM("", (int)CurrentUser.UserId);
-                await Task.WhenAll(courseTask, manageTask);
+                var sessionTask = adminMaster.GetMasterSessions_AM();
+                var heldInTask = adminMaster.GetResultHeldInList_AM();
+                await Task.WhenAll(courseTask, manageTask, sessionTask, heldInTask);
 
                 COURSE_MASTER_AM_DTO_DASH data = courseTask.Result ?? new COURSE_MASTER_AM_DTO_DASH();
                 data.CourseMainList = manageTask.Result?.COURSE_MASTER_MAIN_LIST ?? new List<COURSE_MASTER_MAIN_DTO>();
+                data.SessionList = sessionTask.Result ?? new List<string>();
+                data.HeldInList = heldInTask.Result ?? new List<string>();
                 ViewBag.Search = Search;
                 return View(data);
             }

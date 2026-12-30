@@ -39,6 +39,8 @@ namespace MVVU_RESULT_MODEL.DTO
         public List<COURSE_MASTER_AM_DTO> CourseList { get; set; }
         public PagingDTO PagingList { get; set; }
         public List<COURSE_MASTER_MAIN_DTO>? CourseMainList { get; set; }
+        public List<string>? SessionList { get; set; }
+        public List<string>? HeldInList { get; set; }
 
     }
 

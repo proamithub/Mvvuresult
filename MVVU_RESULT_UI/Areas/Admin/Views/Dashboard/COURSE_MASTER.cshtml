@@ -419,7 +419,7 @@
 
 <!-- master/marks -->
 <div class="modal fade" id="MasterMarksmodel" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h4 class="modal-title fs-5" id="exampleModalLabel">Master/Marks Mapping </h4>
@@ -427,27 +427,80 @@
             </div>
             <div class="modal-body">
                 <div class="row">
-                    <div class="col-md-7 form-group">
+                    <div class="col-md-8 form-group">
                         <span class="" style="width:120px">CourseID Main</span>
-                        <input type="number" id="M_CourseIDMain" class="form-control" min="0">
-                        <span id="M_CourseIDMainSpan" class="text-danger w-100 float-end"></span>
+                        <select id="M_CourseIDMain" class="form-control" style="width: 100%;">
+                            <option value="0">--Select Course Main--</option>
+                            @if (Model?.CourseMainList != null)
+                            {
+                                foreach (var item in Model.CourseMainList)
+                                {
+                                    <option value="@item.COURSE_ID_MAIN">@item.COURSE_ID_MAIN - @item.COURSE_NAME_MAIN</option>
+                                }
+                            }
+                        </select>
+                        <span id="M_CourseIDMainSpan" class="text-danger w-100 float-end errorfont"></span>
                     </div>
-                    <div class="col-md-5 form-group">
+                    <div class="col-md-4 form-group">
                         <span class="" style="width:120px">Semester</span>
-                        <input type="number" id="M_Semester" class="form-control" min="0" max="8">
-                        <span id="M_SemesterSpan" class="text-danger w-100 float-end"></span>
+                        <select id="M_Semester" class="form-control">
+                            <option value="0">--Select Semester--</option>
+                            @for (int sem = 1; sem <= 8; sem++)
+                            {
+                                <option value="@sem">@sem</option>
+                            }
+                        </select>
+                        <span id="M_SemesterSpan" class="text-danger w-100 float-end errorfont"></span>
                     </div>
 
                     <div class="col-md-6 form-group">
                         <span class="" style="width:120px">HeldIn</span>
-                        <input type="text" id="M_HeldIn" class="form-control" value="MAY-2026">
-                        <span id="M_HeldInSpan" class="text-danger w-100 float-end"></span>
+                        @{
+                            var heldInItems = (Model?.HeldInList ?? new List<string>()).ToList();
+                            if (!heldInItems.Contains("MAY-2026", StringComparer.OrdinalIgnoreCase))
+                            {
+                                heldInItems.Insert(0, "MAY-2026");
+                            }
+                        }
+                        <select id="M_HeldIn" class="form-control" style="width: 100%;">
+                            @foreach (var h in heldInItems)
+                            {
+                                if (string.Equals(h, "MAY-2026", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="@h" selected>@h</option>
+                                }
+                                else
+                                {
+                                    <option value="@h">@h</option>
+                                }
+                            }
+                        </select>
+                        <span id="M_HeldInSpan" class="text-danger w-100 float-end errorfont"></span>
                     </div>
 
                     <div class="col-md-6 form-group">
                         <span class="" style="width:120px">SESSION</span>
-                        <input type="text" id="M_SESSION" class="form-control" value="2025-26">
-                        <span id="M_SESSIONSpan" class="text-danger w-100 float-end"></span>
+                        @{
+                            var sessionItems = (Model?.SessionList ?? new List<string>()).ToList();
+                            if (!sessionItems.Contains("2025-26", StringComparer.OrdinalIgnoreCase))
+                            {
+                                sessionItems.Insert(0, "2025-26");
+                            }
+                        }
+                        <select id="M_SESSION" class="form-control" style="width: 100%;">
+                            @foreach (var s in sessionItems)
+                            {
+                                if (string.Equals(s, "2025-26", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="@s" selected>@s</option>
+                                }
+                                else
+                                {
+                                    <option value="@s">@s</option>
+                                }
+                            }
+                        </select>
+                        <span id="M_SESSIONSpan" class="text-danger w-100 float-end errorfont"></span>
                     </div>
                 </div>
                 <div class="form-check form-check-inline">
@@ -501,6 +554,20 @@
             $('#P_CourseIDMain').select2({
                 dropdownParent: $('#FormIntPracModel'),
                 width: '100%'
+            });
+            $('#M_CourseIDMain').select2({
+                dropdownParent: $('#MasterMarksmodel'),
+                width: '100%'
+            });
+            $('#M_HeldIn').select2({
+                dropdownParent: $('#MasterMarksmodel'),
+                width: '100%',
+                tags: true
+            });
+            $('#M_SESSION').select2({
+                dropdownParent: $('#MasterMarksmodel'),
+                width: '100%',
+                tags: true
             });
         });
 
@@ -567,23 +634,37 @@
         }
 
         function SaveMastermodel(e) {
-            
-           
             flag = true;
 
-            if ($("#M_CourseIDMain").val() == "" || $("#M_CourseIDMain").val() == "0") {
-                $("#M_CourseIDMainSpan").html('Please Enter Course Main Code')
+            if (!$("#M_CourseIDMain").val() || $("#M_CourseIDMain").val() == "0") {
+                $("#M_CourseIDMainSpan").html('Please Select Course Main')
                 flag = false;
             }
             else {
                 $("#M_CourseIDMainSpan").html("");
             }
-            if ($("#M_Semester").val() == "" || $("#M_Semester").val() == "0") {
-                $("#M_SemesterSpan").html('Please Enter Semester')
+            if (!$("#M_Semester").val() || $("#M_Semester").val() == "0") {
+                $("#M_SemesterSpan").html('Please Select Semester')
                 flag = false;
             }
             else {
                 $("#M_SemesterSpan").html("");
+            }
+
+            if (!$("#M_HeldIn").val() || $("#M_HeldIn").val().trim() == "") {
+                $("#M_HeldInSpan").html('Please Select or Enter HeldIn')
+                flag = false;
+            }
+            else {
+                $("#M_HeldInSpan").html("");
+            }
+
+            if (!$("#M_SESSION").val() || $("#M_SESSION").val().trim() == "") {
+                $("#M_SESSIONSpan").html('Please Select or Enter SESSION')
+                flag = false;
+            }
+            else {
+                $("#M_SESSIONSpan").html("");
             }
 
             if ($('#IsMaster').is(':checked') == true || $('#IsMarks').is(':checked') == true || $('#IsMarksOLD').is(':checked') == true) {
@@ -594,15 +675,13 @@
                 flag = false;
             }
 
-                                    
-
             if (flag) {
 
                 var formData = new FormData();
                 formData.append("CourseIDMain", $("#M_CourseIDMain").val());
                 formData.append("Semester", $("#M_Semester").val());
-                formData.append("HeldIn", $("#M_HeldIn").val());
-                formData.append("SESSION", $("#M_SESSION").val());
+                formData.append("HeldIn", $("#M_HeldIn").val().trim());
+                formData.append("SESSION", $("#M_SESSION").val().trim());
                 formData.append("IsMaster", $('#IsMaster').prop('checked'));
                 formData.append("IsMarks", $('#IsMarks').prop('checked'));
                 formData.append("IsMarksOLD", $('#IsMarksOLD').prop('checked'));
@@ -615,13 +694,12 @@
                     contentType: false,
                     processData: false,
                     beforeSend: function() {
-                        // setting a timeout
                         $('#btnlwait').show();
-                        $('#btnl').hide(); $('#btnmsk').text("Waiting...");
-
+                        $('#btnl').hide();
+                        $('#btnmsk').prop('disabled', true).text("Waiting...");
                     },
                     success: function(response) {
-                        if (response.res == "ok") {
+                        if (response && response.res == "ok") {
                             $('#btnlwait').hide();
                             $('#btnl').show();
                             $('#MasterMarksmodel').hide();
@@ -636,11 +714,13 @@
 
                         }
                         else {
+                            $('#btnmsk').prop('disabled', false).text("Save changes");
                             alert("error")
                         }
                     },
                     error: function(error) {
-
+                        $('#btnmsk').prop('disabled', false).text("Save changes");
+                        alert("error");
                     }
                 });
             }
