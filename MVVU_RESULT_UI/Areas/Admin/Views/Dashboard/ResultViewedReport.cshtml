@@ -2,12 +2,51 @@
 @model MVVU_RESULT_MODEL.DTO.StudentList_Admin
 @{
     var stud = Model.ResultViewed;
+    var pendingSessions = ViewBag.PendingSessionList as List<string> ?? new List<string> { "2026-27", "2025-26" };
+    var defaultPendingSession = (ViewBag.DefaultPendingSession as string ?? pendingSessions.FirstOrDefault() ?? "2025-26").Trim();
+    var pendingCourses = ViewBag.PendingCourseList as List<MVVU_RESULT_MODEL.DTO.PendingCourseOptionDTO> ?? new List<MVVU_RESULT_MODEL.DTO.PendingCourseOptionDTO>();
+    var summaryCourses = ViewBag.SummaryCourseList as List<MVVU_RESULT_MODEL.DTO.SummaryCourseOptionDTO> ?? new List<MVVU_RESULT_MODEL.DTO.SummaryCourseOptionDTO>();
 }
 
 <style>
     .checkboxsize {
         width: 20px;
         height: 20px;
+    }
+
+    #Pendingrpt .pending-icheck.icheck-primary,
+    #exampleModalrpt .pending-icheck.icheck-primary {
+        margin: 0 14px 6px 0 !important;
+        min-height: 22px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    #Pendingrpt .pending-icheck.icheck-primary > input:first-child + label::before,
+    #exampleModalrpt .pending-icheck.icheck-primary > input:first-child + label::before {
+        border-radius: 4px;
+        border-color: #9aa5b1;
+        background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    #Pendingrpt .select2-container--default .select2-selection--multiple .select2-selection__choice,
+    #exampleModalrpt .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #007bff;
+        border-color: #006fe6;
+        color: #fff;
+        padding: 2px 8px;
+        font-size: 12px;
+    }
+
+    #Pendingrpt .select2-container--default .select2-selection--multiple .select2-selection__choice__remove,
+    #exampleModalrpt .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        color: #fff;
+        margin-right: 5px;
+    }
+
+    #Pendingrpt .select2-invalid + .select2-container .select2-selection,
+    #exampleModalrpt .select2-invalid + .select2-container .select2-selection {
+        border-color: #dc3545 !important;
     }
 
 
@@ -157,8 +196,8 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="exampleModalrpt" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+<div class="modal fade" id="exampleModalrpt" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabelrpt" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabelrpt"></h5>
@@ -167,232 +206,448 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form>
-                    <div class="form-group">
-                        <label for="Session" class="col-form-label">Session</label>
-                        <input type="text" class="form-control" id="Session" value="2025-26">
+                <input type="hidden" id="SummaryReportFlag" value="CourseWise" />
+                <form onsubmit="return false;">
+                    <div class="row">
+                        <div class="col-md-5 form-group">
+                            <label for="Session" class="col-form-label font-weight-bold">Session <span class="text-danger">*</span></label>
+                            <select id="Session" name="Session" class="form-control summary-select2" style="width:100%;">
+                                @foreach (var ses in pendingSessions)
+                                {
+                                    if (string.Equals(ses, defaultPendingSession, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <option value="@ses" selected>@ses</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@ses">@ses</option>
+                                    }
+                                }
+                            </select>
+                            <span id="SummarySessionErr" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-7 form-group">
+                            <label for="Semester" class="col-form-label font-weight-bold">Semesters <span class="text-danger">*</span></label>
+                            <select id="Semester" name="Semester" class="form-control summary-select2" multiple="multiple" style="width:100%;">
+                                <option value="1" selected>1 (I Semester)</option>
+                                <option value="2">2 (II Semester)</option>
+                                <option value="3">3 (III Semester)</option>
+                                <option value="4">4 (IV Semester)</option>
+                                <option value="5">5 (V Semester)</option>
+                                <option value="6">6 (VI Semester)</option>
+                                <option value="7">7 (VII Semester)</option>
+                                <option value="8">8 (VIII Semester)</option>
+                            </select>
+                            <small class="form-text text-muted">Multiple semesters dropdown se select karein.</small>
+                            <span id="SummarySemErr" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-12 form-group">
+                            <label for="Courseids" class="col-form-label font-weight-bold">Courses</label>
+                            <select id="Courseids" name="Courseids" class="form-control summary-select2" multiple="multiple" style="width:100%;">
+                                @foreach (var c in summaryCourses)
+                                {
+                                    <option value="@c.CourseID">[@c.CourseID] @c.CourseName</option>
+                                }
+                            </select>
+                            <small class="form-text text-muted">Multiple courses select kar sakte hain (CourseID pass hoga), ya neeche All Courses check karein.</small>
+                            <span id="SummaryCourseErr" class="text-danger small"></span>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label for="Courseids" class="col-form-label">Course Id</label>
-                        <input type="text" class="form-control" id="Courseids">
-                    </div>
-                    <div class="form-group">
-                        <label for="Semester" class="col-form-label">Semester</label>
-                        <input type="number" class="form-control" id="Semester" max="8" min="0" value="1">
+
+                    <div class="border-top border-secondary pt-3 mt-1">
+                        <div class="pending-icheck icheck-primary d-inline">
+                            <input type="checkbox" id="SummaryAllCourses" name="SummaryAllCourses">
+                            <label for="SummaryAllCourses">All Courses</label>
+                        </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="DownloadRptDownload()" id="dnw">Download</button>
+                <button type="button" class="btn btn-primary" onclick="DownloadRptDownload()" id="dnw">
+                    <i class="fa fa-download mr-1"></i>Download
+                </button>
             </div>
         </div>
     </div>
 </div>
-<div class="modal fade" id="Pendingrpt" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog model-lg" role="document">
+<div class="modal fade" id="Pendingrpt" tabindex="-1" role="dialog" aria-labelledby="pendingModalLabel" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabelrpt">Pending Report</h5>
+                <h5 class="modal-title" id="pendingModalLabel">
+                    <i class="fas fa-file-excel text-success mr-1"></i> Pending Report
+                </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
                 <div class="row">
-                    <div class="col-md-5 form-group">
-                        <label for="Session" class="col-form-label">Session</label>
-                        <input type="text" class="form-control" id="SessionP" value="2025-26">
+                    <div class="col-md-4 form-group">
+                        <label for="SessionP" class="col-form-label font-weight-bold">Session <span class="text-danger">*</span></label>
+                        <select id="SessionP" name="SessionP" class="form-control pending-select2" style="width:100%;">
+                            @foreach (var ses in pendingSessions)
+                            {
+                                if (string.Equals(ses, defaultPendingSession, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <option value="@ses" selected>@ses</option>
+                                }
+                                else
+                                {
+                                    <option value="@ses">@ses</option>
+                                }
+                            }
+                        </select>
+                        <span id="SessionPErr" class="text-danger small"></span>
                     </div>
-                    <div class="col-md-7 form-group">
-                        <label for="Courseids" class="col-form-label">Courses</label>
-                        <input type="text" class="form-control" id="CourseidsP">
-                    </div>
-                    <div class="col-md-5 form-group">
-                        <label for="Semester" class="col-form-label">Semesters</label>
-                        <input type="text" class="form-control" id="SemesterS" placeholder="1,2,3,4,5,6">
-                    </div>
-                    <div class="col-md-7 form-group">
-                        <label for="Semester" class="col-form-label">Paper Type</label>
-                        <select id="PaperType" class="form-control " name="PaperType">
-                            <option value="I">Internal</option>
-                            <option value="P">Practical(Ext.)</option>
-                            <option value="B">Internal & Practical(Int.) Both</option>
+
+                    <div class="col-md-4 form-group">
+                        <label for="PaperType" class="col-form-label font-weight-bold">Paper Type</label>
+                        <select id="PaperType" name="PaperType" class="form-control pending-select2" style="width:100%;">
+                            <option value="I" selected>Internal</option>
+                            <option value="P">Practical (Ext.)</option>
+                            <option value="B">Internal &amp; Practical (Int.) Both</option>
                         </select>
                     </div>
+
+                    <div class="col-md-4 form-group">
+                        <label for="PendingStatus" class="col-form-label font-weight-bold">Status</label>
+                        <select id="PendingStatus" name="PendingStatus" class="form-control pending-select2" style="width:100%;">
+                            <option value="1" selected>Pending</option>
+                            <option value="0">Submitted</option>
+                            <option value="2">All</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-7 form-group">
+                        <label for="CourseidsP" class="col-form-label font-weight-bold">Courses</label>
+                        <select id="CourseidsP" name="CourseidsP" class="form-control pending-select2" multiple="multiple" style="width:100%;">
+                            @foreach (var c in pendingCourses)
+                            {
+                                var cLabel = string.IsNullOrWhiteSpace(c.CourseType)
+                                    ? $"[{c.CourseCode}] {c.CourseName}"
+                                    : $"[{c.CourseCode}] {c.CourseName} ({c.CourseType})";
+                                <option value="@c.CourseCode">@cLabel</option>
+                            }
+                        </select>
+                        <small class="form-text text-muted">Multiple courses select kar sakte hain (CourseID pass hoga). Khali rakhne par neeche Course Type checkbox use hoga.</small>
+                        <span id="CourseidsPErr" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-5 form-group">
+                        <label for="SemesterS" class="col-form-label font-weight-bold">Semesters <span class="text-danger">*</span></label>
+                        <select id="SemesterS" name="SemesterS" class="form-control pending-select2" multiple="multiple" style="width:100%;">
+                            <option value="1">1 (I Semester)</option>
+                            <option value="2">2 (II Semester)</option>
+                            <option value="3">3 (III Semester)</option>
+                            <option value="4">4 (IV Semester)</option>
+                            <option value="5">5 (V Semester)</option>
+                            <option value="6">6 (VI Semester)</option>
+                            <option value="7">7 (VII Semester)</option>
+                            <option value="8">8 (VIII Semester)</option>
+                        </select>
+                        <small class="form-text text-muted">Multiple semesters dropdown se select karein.</small>
+                        <span id="SemesterSErr" class="text-danger small"></span>
+                    </div>
                 </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input checkboxsize" type="checkbox" name="IsCtypeU" id="IsCtypeU">
-                    <label class="form-check-label p-1" for="IsCtypeU">
-                        NEP_UG
-                    </label>
+
+                <div class="border-top border-secondary pt-3 mt-1">
+                    <div class="pending-icheck icheck-primary d-inline">
+                        <input type="checkbox" name="IsCtypeU" id="IsCtypeU">
+                        <label for="IsCtypeU">NEP_UG</label>
+                    </div>
+                    <div class="pending-icheck icheck-primary d-inline">
+                        <input type="checkbox" name="IsCtypeP" id="IsCtypeP">
+                        <label for="IsCtypeP">NEP_PG</label>
+                    </div>
+                    <div class="pending-icheck icheck-primary d-inline">
+                        <input type="checkbox" name="IsCtypeA" id="IsCtypeA">
+                        <label for="IsCtypeA">All Course</label>
+                    </div>
+                    <div class="pending-icheck icheck-primary d-inline">
+                        <input type="checkbox" name="IsCtypeS" id="IsCtypeS">
+                        <label for="IsCtypeS">Subject/Paper</label>
+                    </div>
                 </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input checkboxsize" type="checkbox" name="IsCtypeP" id="IsCtypeP">
-                    <label class="form-check-label p-1" for="IsCtypeP">
-                        NEP_PG
-                    </label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input checkboxsize" type="checkbox" name="IsCtypeA" id="IsCtypeA">
-                    <label class="form-check-label p-1" for="IsCtypeA">
-                        All Course
-                    </label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input checkboxsize" type="checkbox" name="IsCtypeS" id="IsCtypeS">
-                    <label class="form-check-label p-1" for="IsCtypeS">
-                        Subject/Paper
-                    </label>
-                </div>
-                <div class="form-check form-check-inline ">
-                    <input class="form-check-input checkboxsize" type="checkbox" name="IsPending" id="IsPending" checked>
-                    <label class="form-check-label p-1" for="IsPending">
-                        IsPending
-                    </label>
-                </div>
-                
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="DownloadPendingRpt()" id="dnwp">Download</button>
+                <button type="button" class="btn btn-primary" onclick="DownloadPendingRpt()" id="dnwp">
+                    <i class="fa fa-download mr-1"></i>Download
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@4.0.0/dist/jquery.min.js"></script>
-<script asp-append-version="true">
-    $('.viewliststudent').on('click', function(event) {
-        var session = $(this).data('session');
-        var course_id = $(this).data('course_id');
-       
-        var paperediturl = '/admin/dashboard/studentlistview?sessionname=' + session + "&&courseid=" + course_id;
-         window.open(paperediturl, '_blank'); // Opens in a new tab
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        $('.viewliststudent').on('click', function () {
+            var session = $(this).data('session');
+            var course_id = $(this).data('course_id');
+            var paperediturl = '/admin/dashboard/studentlistview?sessionname=' + encodeURIComponent(session) + '&&courseid=' + encodeURIComponent(course_id);
+            window.open(paperediturl, '_blank');
+        });
+
+        function initEditableSessionSelect($el, $modal) {
+            $el.select2({
+                width: '100%',
+                tags: true,
+                placeholder: 'Select or type session',
+                dropdownParent: $modal,
+                createTag: function (params) {
+                    var term = $.trim(params.term || '');
+                    return term ? { id: term, text: term, newTag: true } : null;
+                }
+            });
+        }
+
+        if ($.fn.select2) {
+            initEditableSessionSelect($('#SessionP'), $('#Pendingrpt'));
+            initEditableSessionSelect($('#Session'), $('#exampleModalrpt'));
+
+            $('#PaperType').select2({
+                width: '100%',
+                minimumResultsForSearch: Infinity,
+                dropdownParent: $('#Pendingrpt')
+            });
+
+            $('#PendingStatus').select2({
+                width: '100%',
+                minimumResultsForSearch: Infinity,
+                dropdownParent: $('#Pendingrpt')
+            });
+
+            $('#CourseidsP').select2({
+                width: '100%',
+                tags: false,
+                closeOnSelect: false,
+                placeholder: 'Select courses (or leave blank to use NEP/All checkboxes)',
+                dropdownParent: $('#Pendingrpt')
+            });
+
+            $('#SemesterS').select2({
+                width: '100%',
+                tags: false,
+                closeOnSelect: false,
+                placeholder: 'Select semesters (e.g. 1, 2, 3)',
+                dropdownParent: $('#Pendingrpt')
+            });
+
+            $('#Courseids').select2({
+                width: '100%',
+                tags: false,
+                closeOnSelect: false,
+                placeholder: 'Select one or more courses',
+                dropdownParent: $('#exampleModalrpt')
+            });
+
+            $('#Semester').select2({
+                width: '100%',
+                tags: false,
+                closeOnSelect: false,
+                placeholder: 'Select semesters (e.g. 1, 2, 3)',
+                dropdownParent: $('#exampleModalrpt')
+            });
+
+            $('#CourseidsP, #SemesterS, #Courseids, #Semester').on('select2:select select2:unselect', function () {
+                var $search = $(this).next('.select2-container').find('.select2-search__field');
+                if ($search.length && $search.val() !== '') {
+                    $search.val('').trigger('input');
+                }
+            });
+        }
+
+        $('#SummaryAllCourses').on('change', function () {
+            var allChecked = this.checked;
+            $('#Courseids').prop('disabled', allChecked);
+            if (allChecked) {
+                $('#Courseids').removeClass('select2-invalid');
+                $('#SummaryCourseErr').text('');
+            }
+        });
     });
-                        
+
     function DownloadRptResult(flagtext) {
-
-        // $("#dntexl").html('Please Wait...')
-        $("#exampleModalLabelrpt").html(flagtext)
+        $("#SummaryReportFlag").val(flagtext);
+        $("#exampleModalLabelrpt").html('<i class="fas fa-file-excel text-info mr-1"></i> ' + flagtext + ' Report');
+        $("#SummarySessionErr, #SummarySemErr, #SummaryCourseErr").text("");
+        $("#Session, #Semester, #Courseids").removeClass("select2-invalid");
         $('#exampleModalrpt').modal('show');
-
-                             
     }
+
     function DownloadPendingResult() {
-        // $("#dntexl").html('Please Wait...')
-        // $("#Pendingrpt").html()
-        $('#Pendingrpt').modal('show');                             
-    }    
-    
+        $("#SessionPErr, #CourseidsPErr, #SemesterSErr").text("");
+        $("#SessionP, #CourseidsP, #SemesterS").removeClass("select2-invalid");
+        $('#Pendingrpt').modal('show');
+    }
 
     function DownloadRptDownload() {
-        flag = true;
-        $("#dnw").html('Please Wait...')                             
-        var flagtext = $("#exampleModalLabelrpt").html();
-        var Courseids = $("#Courseids").val();
-        var Semester = $("#Semester").val();
-        var Session = $("#Session").val();
+        var flag = true;
+        var flagtext = $.trim($("#SummaryReportFlag").val() || "CourseWise");
+        var sessionVal = $.trim($("#Session").val() || "");
+        var semVals = $("#Semester").val() || [];
+        var courseVals = $("#Courseids").val() || [];
+        var allCourses = $("#SummaryAllCourses").prop("checked") === true;
 
-        if (flag) {
+        if (!sessionVal) {
+            $("#Session").addClass("select2-invalid");
+            $("#SummarySessionErr").text("Please select a session.");
+            flag = false;
+        } else {
+            $("#Session").removeClass("select2-invalid");
+            $("#SummarySessionErr").text("");
+        }
 
-            var obj = {
-                flag: flagtext,
-                CourseIDs: Courseids,
-                Sem: Semester,
-                Session: Session
-            };
+        if (!Array.isArray(semVals) || semVals.length === 0) {
+            $("#Semester").addClass("select2-invalid");
+            $("#SummarySemErr").text("Please select at least one semester.");
+            flag = false;
+        } else {
+            $("#Semester").removeClass("select2-invalid");
+            $("#SummarySemErr").text("");
+        }
 
-            //    alert(JSON.stringify(obj);
+        if (!allCourses && (!Array.isArray(courseVals) || courseVals.length === 0)) {
+            $("#Courseids").addClass("select2-invalid");
+            $("#SummaryCourseErr").text("Select at least one course or check All Courses.");
+            flag = false;
+        } else {
+            $("#Courseids").removeClass("select2-invalid");
+            $("#SummaryCourseErr").text("");
+        }
 
-            $.ajax({
-                contentType: "application/json; charset=utf-8",
-                url: '/Admin/Dashboard/DownloadResultSummary',
-                type: 'POST',
-                data: JSON.stringify(obj),
-                dataType: "json",
-                success: function(data) {
-                    // window.location.reload();
-                    //$("#dntexl").html('<i class="bi bi-file-earmark-excel"></i>  Download  Examiner List')
+        if (!flag) {
+            return;
+        }
+
+        var obj = {
+            Flag: flagtext,
+            CourseIDs: allCourses ? "" : (Array.isArray(courseVals) ? courseVals.join(",") : ""),
+            Sem: Array.isArray(semVals) ? semVals.join(",") : "",
+            Session: sessionVal,
+            AllCourses: allCourses
+        };
+
+        $("#dnw").html('<i class="fa fa-spinner fa-spin mr-1"></i>Please Wait...').prop('disabled', true);
+
+        $.ajax({
+            contentType: "application/json; charset=utf-8",
+            url: '/Admin/Dashboard/DownloadResultSummary',
+            type: 'POST',
+            data: JSON.stringify(obj),
+            dataType: "json",
+            success: function (data) {
+                $("#dnw").html('<i class="fa fa-download mr-1"></i>Download').prop('disabled', false);
+                if (data && data.filepath) {
                     var link = document.createElement("a");
-                    var fName = data.filename;
                     if (link.download !== undefined) {
                         link.setAttribute('href', data.filepath);
-                        link.setAttribute("download", fName);
+                        link.setAttribute("download", data.filename);
                         document.body.appendChild(link);
                         link.click();
                         document.body.removeChild(link);
-                        $("#dnw").html('Download')
                     }
-                },
-
-                error: function(error) {
-                    $("#dnw").html('Download')
+                } else {
+                    Swal.fire("Info", "Unable to generate report.", "info");
                 }
-            });
-        }
-
+            },
+            error: function () {
+                $("#dnw").html('<i class="fa fa-download mr-1"></i>Download').prop('disabled', false);
+                Swal.fire("Error", "Server error while generating report.", "error");
+            }
+        });
     }
 
-     function DownloadPendingRpt() {
-        flag = true;
-        if ($("#SemesterS").val() == "" || $("#SemesterS").val() == "0") {
-                            $("#SemesterS").addClass("input-validation-error");
-                            flag = false;
-                            }
-                            else {
-                                  $("#SemesterS").remove("input-validation-error");
-                            }
-          
-      
-                         var formData = new FormData();
-                            formData.append("SessionP", $("#SessionP").val());
-                            formData.append("CourseidsP", $("#CourseidsP").val());
-                            formData.append("SemesterS", $("#SemesterS").val());
-                            formData.append("PaperType", $("#PaperType").val());       
-                            formData.append("IsCtypeU", $('#IsCtypeU').prop('checked'));
-                            formData.append("IsCtypeP", $('#IsCtypeP').prop('checked'));
-                            formData.append("IsCtypeA", $('#IsCtypeA').prop('checked'));
-                            formData.append("IsCtypeS", $('#IsCtypeS').prop('checked'));
-                             formData.append("IsPending", $('#IsPending').prop('checked'));
+    function DownloadPendingRpt() {
+        var flag = true;
+        var sessionVal = $.trim($("#SessionP").val() || "");
+        var courseVals = $("#CourseidsP").val() || [];
+        var semesterVals = $("#SemesterS").val() || [];
+        var paperType = $.trim($("#PaperType").val() || "I");
+        var pendingStatus = $.trim($("#PendingStatus").val() || "1");
 
-        
+        var isCtypeU = $('#IsCtypeU').prop('checked');
+        var isCtypeP = $('#IsCtypeP').prop('checked');
+        var isCtypeA = $('#IsCtypeA').prop('checked');
+        var isCtypeS = $('#IsCtypeS').prop('checked');
 
-        if (flag) {
+        if (!sessionVal) {
+            $("#SessionP").addClass("select2-invalid");
+            $("#SessionPErr").text("Please select a session.");
+            flag = false;
+        } else {
+            $("#SessionP").removeClass("select2-invalid");
+            $("#SessionPErr").text("");
+        }
 
-            $.ajax({
-                contentType: "application/json; charset=utf-8",
-                url: '/Admin/Dashboard/DownloadPending',
-                data: formData,
-                dataType: 'json',
-                type: 'POST',
-                contentType: false,
-                 processData: false,
-                 beforeSend: function () {
-                                        // setting a timeout
-                                      $("#dnwp").html('Please Wait...')                           
-                                    },
-                success: function(data) {
-                    // window.location.reload();
-                    //$("#dntexl").html('<i class="bi bi-file-earmark-excel"></i>  Download  Examiner List')
+        if (!Array.isArray(semesterVals) || semesterVals.length === 0) {
+            $("#SemesterS").addClass("select2-invalid");
+            $("#SemesterSErr").text("Please select at least one semester.");
+            flag = false;
+        } else {
+            $("#SemesterS").removeClass("select2-invalid");
+            $("#SemesterSErr").text("");
+        }
+
+        if ((!Array.isArray(courseVals) || courseVals.length === 0) && !isCtypeU && !isCtypeP && !isCtypeA) {
+            $("#CourseidsP").addClass("select2-invalid");
+            $("#CourseidsPErr").text("Select at least one course or check NEP_UG / NEP_PG / All Course.");
+            flag = false;
+        } else {
+            $("#CourseidsP").removeClass("select2-invalid");
+            $("#CourseidsPErr").text("");
+        }
+
+        if (!flag) {
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append("SessionP", sessionVal);
+        formData.append("CourseidsP", Array.isArray(courseVals) ? courseVals.join(",") : "");
+        formData.append("SemesterS", Array.isArray(semesterVals) ? semesterVals.join(",") : "");
+        formData.append("PaperType", paperType);
+        formData.append("IsCtypeU", isCtypeU);
+        formData.append("IsCtypeP", isCtypeP);
+        formData.append("IsCtypeA", isCtypeA);
+        formData.append("IsCtypeS", isCtypeS);
+        formData.append("PendingStatus", pendingStatus);
+        formData.append("IsPending", pendingStatus === "1");
+
+        $.ajax({
+            url: '/Admin/Dashboard/DownloadPending',
+            data: formData,
+            dataType: 'json',
+            type: 'POST',
+            contentType: false,
+            processData: false,
+            beforeSend: function () {
+                $("#dnwp").html('<i class="fa fa-spinner fa-spin mr-1"></i>Please Wait...').prop('disabled', true);
+            },
+            success: function (data) {
+                $("#dnwp").html('<i class="fa fa-download mr-1"></i>Download').prop('disabled', false);
+                if (data && data.filepath) {
                     var link = document.createElement("a");
-                    var fName = data.filename;
                     if (link.download !== undefined) {
                         link.setAttribute('href', data.filepath);
-                        link.setAttribute("download", fName);
+                        link.setAttribute("download", data.filename);
                         document.body.appendChild(link);
                         link.click();
                         document.body.removeChild(link);
-                        $("#dnwp").html('Download')
                     }
-                },
-
-                error: function(error) {
-                    $("#dnwp").html('Download')
+                } else {
+                    Swal.fire("Info", "Unable to generate Pending Report.", "info");
                 }
-            });
-        }
-
+            },
+            error: function () {
+                $("#dnwp").html('<i class="fa fa-download mr-1"></i>Download').prop('disabled', false);
+                Swal.fire("Error", "Server error while generating Pending Report.", "error");
+            }
+        });
     }
 </script>
 

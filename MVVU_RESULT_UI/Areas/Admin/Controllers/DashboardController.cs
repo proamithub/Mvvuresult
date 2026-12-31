@@ -1211,13 +1211,18 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
         {
             try
             {
-                bool IsAdmin = false;
-                if (CurrentUser.Roles.Contains("Admin"))
-                {
-                    IsAdmin = true;
-                }
                 StudentList_Admin data = new StudentList_Admin();
-                data.ResultViewed = await UOF.IAdminMaster.GetResultViewed("report");
+                var reportTask = UOF.IAdminMaster.GetResultViewed("report");
+                var sessionsTask = UOF.IAdminMaster.GetCourseCopySessionTargets_AM();
+                var coursesTask = UOF.IAdminMaster.GetExamCourseOptions_AM();
+                var summaryCoursesTask = UOF.IAdminMaster.GetSummaryCourseOptions_AM();
+                await Task.WhenAll(reportTask, sessionsTask, coursesTask, summaryCoursesTask);
+
+                data.ResultViewed = reportTask.Result;
+                ViewBag.PendingSessionList = sessionsTask.Result;
+                ViewBag.PendingCourseList = coursesTask.Result;
+                ViewBag.SummaryCourseList = summaryCoursesTask.Result;
+                ViewBag.DefaultPendingSession = sessionsTask.Result.FirstOrDefault() ?? "2025-26";
                 return View(data);
             }
             catch (Exception e)

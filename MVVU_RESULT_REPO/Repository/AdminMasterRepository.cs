@@ -2506,6 +2506,29 @@ namespace MVVU_RESULT_REPO
             return response;
         }
 
+        public async Task<List<SummaryCourseOptionDTO>> GetSummaryCourseOptions_AM()
+        {
+            List<SummaryCourseOptionDTO> list = new();
+            await using var con = new SqlConnection(_connectionString);
+            await con.OpenAsync();
+            try
+            {
+                var data = await con.QueryAsync<SummaryCourseOptionDTO>(
+                    "SELECT COURSE_ID AS CourseID, LTRIM(RTRIM(COURSE_NAME)) AS CourseName FROM dbo.COURSE_MASTER WITH (NOLOCK) ORDER BY COURSE_ID",
+                    commandType: CommandType.Text);
+                list = data.ToList();
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return list;
+        }
+
         public async Task<DataTable> Download_Result_Summary(ResultReprtDTO model)
         {
 
@@ -2516,11 +2539,11 @@ namespace MVVU_RESULT_REPO
             {
                 var paramList = new
                 {
-
-                    Flag = model.Flag,
-                    CourseIDs = model.CourseIDs,
-                    Sem= model.Sem,
-                    Session= model.Session
+                    Flag = (model.Flag ?? string.Empty).Trim(),
+                    CourseIDs = (model.CourseIDs ?? string.Empty).Trim(),
+                    Sem = (model.Sem ?? string.Empty).Trim(),
+                    Session = (model.Session ?? string.Empty).Trim(),
+                    AllCourses = model.AllCourses
                 };
                 var dr = await con.ExecuteReaderAsync("Download_Result_Summary_AM", paramList, commandTimeout: 0, commandType: CommandType.StoredProcedure);
                 dt.Load(dr);
@@ -2661,6 +2684,44 @@ namespace MVVU_RESULT_REPO
             return list;
         }
 
+        public async Task<List<PendingCourseOptionDTO>> GetExamCourseOptions_AM()
+        {
+            List<PendingCourseOptionDTO> list = new();
+            if (string.IsNullOrWhiteSpace(_connectionStringExam))
+                return list;
+
+            await using var con = new SqlConnection(_connectionStringExam);
+            await con.OpenAsync();
+            try
+            {
+                var rows = await con.QueryAsync<PendingCourseOptionDTO>(
+                    "SELECT DISTINCT LTRIM(RTRIM(CourseCode)) AS CourseCode, LTRIM(RTRIM(CourseName)) AS CourseName, LTRIM(RTRIM(ISNULL(CourseType, ''))) AS CourseType FROM dbo.tblCourseMaster WITH (NOLOCK) WHERE CourseCode IS NOT NULL AND LTRIM(RTRIM(CourseCode)) <> ''",
+                    commandType: CommandType.Text);
+
+                list = rows
+                    .GroupBy(x => x.CourseCode, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => new PendingCourseOptionDTO
+                    {
+                        CourseCode = g.Key,
+                        CourseName = g.Select(x => x.CourseName).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? g.Key,
+                        CourseType = string.Join(" / ", g.Select(x => x.CourseType).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase))
+                    })
+                    .OrderBy(x => int.TryParse(x.CourseCode, out int codeNum) ? 0 : 1)
+                    .ThenBy(x => int.TryParse(x.CourseCode, out int codeNum) ? codeNum : int.MaxValue)
+                    .ThenBy(x => x.CourseCode, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return list;
+        }
+
         public async Task<DataTable> DownloadPending(PendingReprtDTO model)
         {
 
@@ -2669,19 +2730,19 @@ namespace MVVU_RESULT_REPO
             await con.OpenAsync();
             try
             {
+                int pendingStatus = model.PendingStatus ?? (model.IsPending ? 1 : 0);
                 var paramList = new
                 {
-
-                     Flag = model.Flag,
-                     SessionP= model.SessionP,
-                     CourseidsP= model.CourseidsP,
-                     SemesterS = model.SemesterS,
-                     PaperType = model.PaperType,
-                     IsCtypeU = model.IsCtypeU,
-                     IsCtypeP = model.IsCtypeP,
-                     IsCtypeA = model.IsCtypeA,
-                     IsCtypeS = model.IsCtypeS,
-                     IsPending=model.IsPending
+                    Flag = model.Flag ?? string.Empty,
+                    SessionP = (model.SessionP ?? string.Empty).Trim(),
+                    CourseidsP = (model.CourseidsP ?? string.Empty).Trim(),
+                    SemesterS = (model.SemesterS ?? string.Empty).Trim(),
+                    PaperType = (model.PaperType ?? string.Empty).Trim(),
+                    IsCtypeU = model.IsCtypeU,
+                    IsCtypeP = model.IsCtypeP,
+                    IsCtypeA = model.IsCtypeA,
+                    IsCtypeS = model.IsCtypeS,
+                    IsPending = pendingStatus
                 };
                 var dr = await con.ExecuteReaderAsync("DownloadPending_AM", paramList, commandTimeout: 0, commandType: CommandType.StoredProcedure);
                 dt.Load(dr);
