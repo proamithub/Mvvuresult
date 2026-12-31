@@ -675,22 +675,42 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
 
         }
 
+        private async Task<List<SessionDTO>> GetCourseSessionListWithFallbackAsync()
+        {
+            var s = await UOF.IAdminMaster.GetSessionList("SessionList");
+            if (s.Count == 0)
+            {
+                s.Add(new SessionDTO { SessionName = "2025-26" });
+            }
+            return s;
+        }
+
         //-----------------------------------------course------------------------
         [HttpGet]
-        public async Task<IActionResult> CourseMasterRule()
+        public async Task<IActionResult> CourseMasterRule(string sessionName = "")
         {
             try
             {
+                var sessionTask = GetCourseSessionListWithFallbackAsync();
+                var copyTargetsTask = UOF.IAdminMaster.GetCourseCopySessionTargets_AM();
+                await Task.WhenAll(sessionTask, copyTargetsTask);
 
-                var s = await UOF.IAdminMaster.GetSessionList("SessionList");
-                if (s.Count() == 0)
+                var s = sessionTask.Result;
+                string selectedSession = s.First().SessionName;
+                if (!string.IsNullOrWhiteSpace(sessionName))
                 {
-
-                    SessionDTO ses = new SessionDTO { SessionName = "2025-26" };
-                    s.Add(ses);
+                    var matched = s.FirstOrDefault(x =>
+                        string.Equals(x.SessionName?.Trim(), sessionName.Trim(), StringComparison.OrdinalIgnoreCase));
+                    if (matched != null)
+                    {
+                        selectedSession = matched.SessionName;
+                    }
                 }
+
                 ViewBag.SessionList = s;
-                List<CourseMasterDTO_AM> adminData = await UOF.IAdminMaster.CourseMasterAdmin(false, s.First().SessionName);
+                ViewBag.SessionName = selectedSession;
+                ViewBag.CopySessionTargets = copyTargetsTask.Result;
+                List<CourseMasterDTO_AM> adminData = await UOF.IAdminMaster.CourseMasterAdmin(false, selectedSession);
                 return View(adminData);
             }
             catch (Exception)
@@ -745,16 +765,59 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
         }
 
         [HttpPost]
+        public async Task<IActionResult> CopyCourses([FromForm] string EntryIDs = "", [FromForm] string TargetSession = "")
+        {
+            try
+            {
+                string cleanTarget = (TargetSession ?? string.Empty).Trim();
+                FormResponse data = await UOF.IAdminMaster.CopyCourseMaster_AM(EntryIDs, cleanTarget);
+                return Json(new
+                {
+                    res = data.ResponseCode == 1 ? "ok" : "err",
+                    message = data.ResponseMessage ?? "Unable to copy selected courses.",
+                    targetSession = cleanTarget
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { res = "err", message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteCourse([FromForm] int EntryID = 0)
+        {
+            try
+            {
+                FormResponse data = await UOF.IAdminMaster.DeleteCourse_AM(EntryID);
+                return Json(new
+                {
+                    res = data.ResponseCode == 1 ? "ok" : "err",
+                    message = data.ResponseMessage ?? "Unable to delete course row."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { res = "err", message = ex.Message });
+            }
+        }
+
+        [HttpPost]
         public async Task<IActionResult> CourseMasterRule(bool WithCountH = false, string SessionName = "", string Search = "")
         {
             try
             {
-                List<CourseMasterDTO_AM> adminData = await UOF.IAdminMaster.CourseMasterAdmin(WithCountH, SessionName, Search);
-                ViewBag.SessionList = await UOF.IAdminMaster.GetSessionList("SessionList");
+                var adminDataTask = UOF.IAdminMaster.CourseMasterAdmin(WithCountH, SessionName, Search);
+                var sessionTask = GetCourseSessionListWithFallbackAsync();
+                var copyTargetsTask = UOF.IAdminMaster.GetCourseCopySessionTargets_AM();
+                await Task.WhenAll(adminDataTask, sessionTask, copyTargetsTask);
+
+                ViewBag.SessionList = sessionTask.Result;
+                ViewBag.CopySessionTargets = copyTargetsTask.Result;
                 ViewBag.IsCount = WithCountH;
                 ViewBag.SessionName = SessionName;
                 ViewBag.Search = Search;
-                return View(adminData);
+                return View(adminDataTask.Result);
             }
             catch (Exception)
             {

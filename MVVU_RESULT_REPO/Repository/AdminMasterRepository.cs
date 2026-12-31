@@ -2325,6 +2325,187 @@ namespace MVVU_RESULT_REPO
             return list;
         }
 
+        private async Task<List<string>> GetExamSessions_AM()
+        {
+            List<string> list = new();
+            if (string.IsNullOrWhiteSpace(_connectionStringExam))
+                return list;
+
+            await using var con = new SqlConnection(_connectionStringExam);
+            await con.OpenAsync();
+            try
+            {
+                var data = await con.QueryAsync<string>(
+                    "SELECT DISTINCT LTRIM(RTRIM(Name)) FROM dbo.tblSession WITH (NOLOCK) WHERE Name IS NOT NULL AND LTRIM(RTRIM(Name)) <> '' AND ISNULL(IsActive, 1) = 1 ORDER BY LTRIM(RTRIM(Name)) DESC",
+                    commandType: CommandType.Text);
+                list = data.ToList();
+            }
+            catch (Exception)
+            {
+                // ignored
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return list;
+        }
+
+        public async Task<List<string>> GetCourseCopySessionTargets_AM()
+        {
+            var courseSessionsTask = GetSessionList("SessionList");
+            var masterSessionsTask = GetMasterSessions_AM();
+            var resultSessionsTask = GetResultSessions_AM();
+            var examSessionsTask = GetExamSessions_AM();
+
+            await Task.WhenAll(courseSessionsTask, masterSessionsTask, resultSessionsTask, examSessionsTask);
+
+            return courseSessionsTask.Result.Select(x => x.SessionName)
+                .Concat(examSessionsTask.Result)
+                .Concat(masterSessionsTask.Result)
+                .Concat(resultSessionsTask.Result)
+                .Select(x => (x ?? string.Empty).Trim())
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(x => x, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private async Task<int?> ResolveTargetSessionIdAsync(string targetSession)
+        {
+            string cleanSession = (targetSession ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(cleanSession))
+                return null;
+
+            if (!string.IsNullOrWhiteSpace(_connectionStringExam))
+            {
+                await using var examCon = new SqlConnection(_connectionStringExam);
+                await examCon.OpenAsync();
+                try
+                {
+                    var examId = await examCon.QueryFirstOrDefaultAsync<int?>(
+                        "SELECT TOP 1 Id FROM dbo.tblSession WITH (NOLOCK) WHERE LTRIM(RTRIM(Name)) = @Session OR LTRIM(RTRIM(Code)) = @Session",
+                        new { Session = cleanSession },
+                        commandType: CommandType.Text);
+                    if (examId.HasValue && examId.Value > 0)
+                        return examId.Value;
+                }
+                catch (Exception)
+                {
+                    // ignored
+                }
+                finally
+                {
+                    await examCon.CloseAsync();
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(_connectionString))
+            {
+                await using var masterCon = new SqlConnection(_connectionString);
+                await masterCon.OpenAsync();
+                try
+                {
+                    var masterId = await masterCon.QueryFirstOrDefaultAsync<int?>(
+                        "SELECT TOP 1 SESSION_ID FROM dbo.SESSION_MASTER WITH (NOLOCK) WHERE LTRIM(RTRIM(SESSIONS)) = @Session",
+                        new { Session = cleanSession },
+                        commandType: CommandType.Text);
+                    if (masterId.HasValue && masterId.Value > 0)
+                        return masterId.Value;
+                }
+                catch (Exception)
+                {
+                    // ignored
+                }
+                finally
+                {
+                    await masterCon.CloseAsync();
+                }
+            }
+
+            return null;
+        }
+
+        public async Task<FormResponse> CopyCourseMaster_AM(string entryIds, string targetSession)
+        {
+            FormResponse response = new() { ResponseCode = 0, ResponseMessage = "Unable to copy selected courses." };
+            string cleanSession = (targetSession ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(entryIds))
+            {
+                response.ResponseMessage = "Please select at least one course row.";
+                return response;
+            }
+            if (string.IsNullOrWhiteSpace(cleanSession))
+            {
+                response.ResponseMessage = "Please select or enter a target session.";
+                return response;
+            }
+
+            int? targetSessionId = await ResolveTargetSessionIdAsync(cleanSession);
+
+            await using var con = new SqlConnection(_connectionStringResult);
+            await con.OpenAsync();
+            try
+            {
+                var paramList = new
+                {
+                    EntryIDs = entryIds,
+                    TargetSession = cleanSession,
+                    TargetSessionId = targetSessionId
+                };
+                var data = await con.QueryFirstOrDefaultAsync<FormResponse>(
+                    "CopyCourseMaster_AM",
+                    paramList,
+                    commandType: CommandType.StoredProcedure);
+                if (data != null)
+                {
+                    response = data;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.ResponseMessage = ex.Message;
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return response;
+        }
+
+        public async Task<FormResponse> DeleteCourse_AM(int entryId)
+        {
+            FormResponse response = new() { ResponseCode = 0, ResponseMessage = "Unable to delete course row." };
+            if (entryId <= 0)
+            {
+                response.ResponseMessage = "Invalid course EntryID.";
+                return response;
+            }
+
+            await using var con = new SqlConnection(_connectionStringResult);
+            await con.OpenAsync();
+            try
+            {
+                var data = await con.QueryFirstOrDefaultAsync<FormResponse>(
+                    "DeleteCourse_AM",
+                    new { EntryID = entryId },
+                    commandType: CommandType.StoredProcedure);
+                if (data != null)
+                {
+                    response = data;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.ResponseMessage = ex.Message;
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return response;
+        }
+
         public async Task<DataTable> Download_Result_Summary(ResultReprtDTO model)
         {
 

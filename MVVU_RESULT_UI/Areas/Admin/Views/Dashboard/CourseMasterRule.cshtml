@@ -3,55 +3,168 @@
 @{
     ViewData["Title"] = "COURSE";
     ViewData["ActiveMenu"] = "CourseMenu"; ViewData["ActiveGroup"] = "CourseMenu";
-
+    var sessionList = ViewBag.SessionList as List<MVVU_RESULT_MODEL.DTO.Result.SessionDTO> ?? new List<MVVU_RESULT_MODEL.DTO.Result.SessionDTO>();
+    var copySessionTargets = ViewBag.CopySessionTargets as List<string> ?? new List<string>();
+    var currentSession = (ViewBag.SessionName as string ?? sessionList.FirstOrDefault()?.SessionName ?? "2025-26").Trim();
+    var suggestedCopyTarget = copySessionTargets.FirstOrDefault(s => !string.Equals(s, currentSession, StringComparison.OrdinalIgnoreCase)) ?? currentSession;
+    var checkedtotal = ViewBag.IsCount == true ? "checked" : "";
+    var isCountValue = ViewBag.IsCount == true ? "true" : "false";
 }
 <style>
-    .checkboxsize {
-        width: 20px;
-        height: 20px;
+    .course-rule-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .course-rule-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .course-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(0, 0, 0, 0.12);
+    }
+
+    .course-filter-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .course-check-wrap.icheck-primary,
+    .course-head-check.icheck-primary,
+    .course-withcount-check.icheck-info {
+        margin: 0 !important;
+        min-height: 22px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .course-check-wrap.icheck-primary > label {
+        min-width: 22px;
+        margin-bottom: 0;
+    }
+
+    .course-check-wrap.icheck-primary > input:first-child + label::before,
+    .course-head-check.icheck-primary > input:first-child + label::before,
+    .course-withcount-check.icheck-info > input:first-child + label::before {
+        border-radius: 4px;
+        border-color: #9aa5b1;
+        background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .course-action-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .course-row-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border-radius: 4px;
+    }
+
+    #papertable tr.course-row-inactive {
+        background-color: rgba(220, 53, 69, 0.13);
+        color: #ff9c9c;
+    }
+
+    #papertable tr.course-row-inactive:hover {
+        background-color: rgba(220, 53, 69, 0.22);
+    }
+
+    #papertable tr.course-row-selected {
+        background-color: rgba(0, 123, 255, 0.16) !important;
+    }
+
+    .copy-preview-list {
+        max-height: 210px;
+        overflow-y: auto;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+        padding: 8px 12px;
+        background: rgba(0, 0, 0, 0.18);
+        font-size: 13px;
     }
 </style>
+
 <div class="content-wrapper">
-    <!-- Content Header (Page header) -->
     <div class="content-header">
         <div class="container-fluid">
-
             <div class="row">
-
                 <div class="col-xl-12">
-
-                    @{
-                        var checkedtotal = ViewBag.IsCount == true ? "checked" : "";
-                    }
-
                     <div class="card">
                         <form style="margin:0px" id="formIndex" method="post">
+                            <input name="WithCountH" id="WithCountH" value="@isCountValue" hidden />
+
                             <div class="card-header">
-                               
-                                <button type="button" class="btn btn-sm btn-success float-end" data-toggle="modal" data-target="#CourseAddModal">
-                                    &nbsp;Add New Course
-                                </button>
-                                <div class="form-check form-check-inline" style="float:right !important ; margin:0 12px !important">
-                                    <input class="form-check-input checkboxsize" type="checkbox" id="WithCount" name="WithCount" @checkedtotal onchange="Submitform()">
-                                    <label class="form-check-label p-1" for="WithCount">
-                                        With Count
-                                    </label>
-                                    <input name="WithCountH" id="WithCountH" hidden />
+                                <div class="course-rule-toolbar">
+                                    <div class="d-flex align-items-center" style="gap: 10px;">
+                                        <h3 class="card-title mb-0 font-weight-bold">Course Master Rule</h3>
+                                        <span id="selectedCourseBadge" class="badge badge-info d-none">0 Selected</span>
+                                    </div>
+
+                                    <div class="course-rule-actions">
+                                        <div class="course-withcount-check icheck-info d-inline mr-2">
+                                            <input type="checkbox" id="WithCount" name="WithCount" @checkedtotal onchange="Submitform()">
+                                            <label for="WithCount" class="mb-0">With Count</label>
+                                        </div>
+
+                                        <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#CourseAddModal">
+                                            <i class="fas fa-plus mr-1"></i>Add New Course
+                                        </button>
+
+                                        <button type="button" id="CopyAllBtn" onclick="OpenCopyCourseModal()" class="btn btn-sm btn-warning text-dark font-weight-bold">
+                                            <i class="fas fa-copy mr-1"></i>Copy Selected
+                                        </button>
+
+                                        <a id="StatusAll" href="javascript:void(0)" onclick="GetAllDatatoActive()" class="btn btn-info btn-sm">
+                                            <i class="fas fa-toggle-on mr-1"></i>Active / Inactive
+                                        </a>
+
+                                        <a id="ResetAll" href="javascript:void(0)" onclick="GetAllDatatoReset()" class="btn btn-danger btn-sm">
+                                            <i class="fas fa-sync-alt mr-1"></i>Mark New / Reset
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="course-filter-bar">
+                                <div class="text-muted small">
+                                    Total Courses: <strong>@(Model?.Count ?? 0)</strong>
+                                    @if (Model != null)
+                                    {
+                                        var inactiveCnt = Model.Count(x => !x.IsActive);
+                                        if (inactiveCnt > 0)
+                                        {
+                                            <span class="ml-2 badge badge-danger">Inactive: @inactiveCnt</span>
+                                        }
+                                    }
                                 </div>
 
-                                <a id="StatusAll" onclick="GetAllDatatoActive()" class="btn btn-success btn-sm" style="float:right !important ; margin:0 12px !important">Click to Active/Inactive</a>
-                                <a id="ResetAll" onclick="GetAllDatatoReset()" class="btn btn-danger btn-sm" style="float:right !important ; margin:0 12px !important">Click to Mark New/Reset</a>
-
-                               
-                            </div>
-                               <div class="row float-right p-2">
-
-                                <div class=" card-tools float-right">
-                                    <select class="form-select form-control" style="" id="SessionName" name="SessionName" onchange="Submitform()">
-
-                                        @foreach (var c in ViewBag.SessionList)
+                                <div class="course-filter-controls">
+                                    <select class="form-control form-control-sm" style="min-width: 120px;" id="SessionName" name="SessionName" onchange="Submitform()">
+                                        @foreach (var c in sessionList)
                                         {
-                                            if (ViewBag.SessionName == c.SessionName)
+                                            if (string.Equals(currentSession, c.SessionName?.Trim(), StringComparison.OrdinalIgnoreCase))
                                             {
                                                 <option value="@c.SessionName" selected>@c.SessionName</option>
                                             }
@@ -61,87 +174,86 @@
                                             }
                                         }
                                     </select>
-                                </div>
-                                <div class=" card-tools float-right p-1">
-                                    <div class="input-group input-group-sm" style="width: 250px;">
-                                        <input type="text" id="Search" name="Search" class="form-control float-right" placeholder="Search" value="@ViewBag.Search">
+
+                                    <div class="input-group input-group-sm" style="width: 260px;">
+                                        <input type="text" id="Search" name="Search" class="form-control" placeholder="Search course / code / template" value="@ViewBag.Search">
                                         <div class="input-group-append">
-                                            <button type="submit" class="btn btn-default" id="SearchBtn">
+                                            <button type="submit" class="btn btn-default" id="SearchBtn" title="Search">
                                                 <i class="fas fa-search"></i>
                                             </button>
                                         </div>
                                     </div>
-
                                 </div>
                             </div>
-                        <!-- /.card-header -->
-                        <div class="card-body">
-                           
-                                <table class="table table-head-fixed text-nowrap" id="papertable">
-                                    <thead>
-                                    <tr>
-                                        <th class="text-center" width="70px">
-                                            <input type="checkbox" class="checkboxsize" id="selectAll" />
-                                            ALL
-                                        </th>
-                                     @*    <th>SrNo.</th> *@
-                                        <th>[ID]Course Name</th>
-                                        <th>CourseNameReal</th>
-                                        <th>Sem</th>
-                                        <th>Session</th>
 
-                                        <th>TemplateName</th>
+                            <div class="card-body table-responsive p-0" style="max-height: 72vh;">
+                                <table class="table table-hover table-head-fixed text-nowrap mb-0" id="papertable">
+                                    <thead>
+                                        <tr>
+                                            <th class="align-middle" style="min-width: 135px;">
+                                                <div class="course-head-check icheck-primary d-inline">
+                                                    <input type="checkbox" id="selectAll" />
+                                                    <label for="selectAll" class="mb-0 font-weight-bold">ALL</label>
+                                                </div>
+                                            </th>
+                                            <th>[ID] Course Name</th>
+                                            <th>CourseNameReal</th>
+                                            <th>Sem</th>
+                                            <th>Session</th>
+                                            <th>TemplateName</th>
                                             <th>IsPG</th>
                                             <th>FinalResultShow</th>
-                                            <th>IsActive/Seq/IsNew/isTest</th>
-                                        @if (ViewBag.IsCount == true)
-                                        {
-                                            <th>Total/NotLived</th>
-                                        }
-                                    </tr>
-                                </thead>
+                                            <th>IsActive / Seq / IsNew / isTest</th>
+                                            @if (ViewBag.IsCount == true)
+                                            {
+                                                <th>Total / NotLived</th>
+                                            }
+                                        </tr>
+                                    </thead>
 
-                                <tbody>
-                                    @if (Model != null)
-                                    {
-                                        if (Model.Count() > 0)
+                                    <tbody>
+                                        @if (Model != null && Model.Count > 0)
                                         {
-                                            int i = 1;
                                             foreach (var item in Model)
                                             {
-                                                var colors = item.IsActive == false ? "color:#ff0000" : "";
-                                                <tr style="font-size:13px;@colors">
-                                                    <td>
-                                                        <input type="checkbox" data-entry="@item.EntryID" class="checkboxsize" />
-                                                        &nbsp;
-                                                        <a href="#" onclick="EditCourseCheck(@item.EntryID)">
-                                                            <i class="fas fa-edit text-danger" style="font-size:20px;"></i>
+                                                var rowClass = item.IsActive ? "" : "course-row-inactive";
+                                                <tr class="@rowClass" style="font-size:13px;" data-entry="@item.EntryID">
+                                                    <td class="align-middle">
+                                                        <div class="course-action-cell">
+                                                            <div class="course-check-wrap icheck-primary d-inline">
+                                                                <input type="checkbox"
+                                                                       class="course-check"
+                                                                       id="chkCourse_@item.EntryID"
+                                                                       data-entry="@item.EntryID"
+                                                                       data-active="@(item.IsActive ? "1" : "0")"
+                                                                       data-label="[@item.CourseID] @item.CourseName (Sem: @item.Semester | @item.Session)" />
+                                                                <label for="chkCourse_@item.EntryID" title="Select row"></label>
+                                                            </div>
 
-                                                        </a>
+                                                            <a href="javascript:void(0)"
+                                                               onclick="EditCourseCheck(@item.EntryID)"
+                                                               class="btn btn-xs btn-outline-info course-row-btn"
+                                                               title="Edit Course">
+                                                                <i class="fas fa-edit"></i>
+                                                            </a>
 
+                                                            @if (!item.IsActive)
+                                                            {
+                                                                <a href="javascript:void(0)"
+                                                                   onclick="DeleteCourseCheck(this, @item.EntryID)"
+                                                                   class="btn btn-xs btn-outline-danger course-row-btn"
+                                                                   title="Delete Inactive Course">
+                                                                    <i class="fas fa-trash-alt"></i>
+                                                                </a>
+                                                            }
+                                                        </div>
                                                     </td>
-                                                   @*  <td>
-                                                        @i
-                                                    </td> *@
-                                                    <td>
-                                                        [@item.CourseID]  @item.CourseName
-                                                    </td>
-                                                    <td>
-                                                        @item.CourseNameReal
-                                                    </td>
-                                                    <td>
-                                                        @item.Semester
-                                                    </td>
-                                                    <td>
-                                                        @item.Session
-                                                    </td>
-
-
-                                                    <td>
-                                                        @item.TemplateName
-                                                    </td>
-                                                    <td>
-
+                                                    <td class="align-middle">[@item.CourseID] @item.CourseName</td>
+                                                    <td class="align-middle">@item.CourseNameReal</td>
+                                                    <td class="align-middle">@item.Semester</td>
+                                                    <td class="align-middle">@item.Session</td>
+                                                    <td class="align-middle">@item.TemplateName</td>
+                                                    <td class="align-middle">
                                                         @if (item.IsPG == true)
                                                         {
                                                             <span>PG</span>
@@ -150,19 +262,23 @@
                                                         {
                                                             <span>UG</span>
                                                         }
-
                                                     </td>
-                                                    <td>
-                                                            @if (item.IsFinalResultShow == true)
-                                                            {
-                                                                <span>Show</span>
-                                                            }
+                                                    <td class="align-middle">
+                                                        @if (item.IsFinalResultShow == true)
+                                                        {
+                                                            <span>Show</span>
+                                                        }
                                                     </td>
-                                                    <td>
-                                                        @item.IsActive
-                                                        /
-                                                        @item.Sequence
-                                                        /
+                                                    <td class="align-middle">
+                                                        @if (item.IsActive)
+                                                        {
+                                                            <span class="badge badge-success">Active</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge badge-danger">Inactive</span>
+                                                        }
+                                                        / @item.Sequence /
                                                         @if (item.IsNew == true)
                                                         {
                                                             <span>New</span>
@@ -171,229 +287,415 @@
                                                         {
                                                             <span>Old</span>
                                                         }
-                                                        /
-                                                            @if (item.IsTestingActive == true)
-                                                            {
-                                                                <span>Testing</span>
-                                                            }
-                                                            
-                                                            
+                                                        @if (item.IsTestingActive == true)
+                                                        {
+                                                            <span> / Testing</span>
+                                                        }
                                                     </td>
                                                     @if (ViewBag.IsCount == true)
                                                     {
-                                                        <td>
-                                                            @item.TotalCount / <b> @item.NotLivedCount</b>
+                                                        <td class="align-middle">
+                                                            @item.TotalCount / <b>@item.NotLivedCount</b>
                                                         </td>
                                                     }
                                                 </tr>
-                                                i++;
                                             }
                                         }
-
-                                    }
-                                    else
-                                    {
-                                        <tr>
-                                            <td colspan="9">
-                                                <p>
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="@(ViewBag.IsCount == true ? 10 : 9)" class="text-center py-4">
                                                     Data Not Found!
-                                                </p>
-                                            </td>
-                                        </tr>
-                                    }
-
-
-                                </tbody>
-                            </table>
-                        </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
                         </form>
-                        <!-- /.card-body -->
                     </div>
                 </div>
-
             </div>
-
         </div>
     </div>
 </div>
+
+<!-- Copy Selected Courses Modal -->
+<div class="modal fade" id="CopyCourseModal" tabindex="-1" data-backdrop="static" role="dialog" aria-labelledby="copyCourseModalTitle">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="copyCourseModalTitle">
+                    <i class="fas fa-copy mr-1 text-warning"></i> Copy Selected Course Rules
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 px-3 small">
+                    Selected courses ke saare fields aur course-type mappings copy hokar <strong>COURSEMASTER_AM</strong> me <strong>Inactive</strong> status ke saath save honge.
+                </div>
+
+                <div class="form-group">
+                    <label for="CopyTargetSession" class="font-weight-bold">Target Session <span class="text-danger">*</span></label>
+                    <select id="CopyTargetSession" class="form-control" style="width:100%">
+                        @foreach (var sOpt in copySessionTargets)
+                        {
+                            if (string.Equals(sOpt, suggestedCopyTarget, StringComparison.OrdinalIgnoreCase))
+                            {
+                                <option value="@sOpt" selected>@sOpt</option>
+                            }
+                            else
+                            {
+                                <option value="@sOpt">@sOpt</option>
+                            }
+                        }
+                    </select>
+                    <small class="form-text text-muted">List se select karein ya naya session (e.g. 2026-27) type karke Enter dabayein (max 15 chars).</small>
+                    <span id="CopyTargetSessionErr" class="text-danger small d-block"></span>
+                </div>
+
+                <div class="form-group mb-0">
+                    <label class="font-weight-bold mb-1">Selected Courses (<span id="copyCourseCount">0</span>)</label>
+                    <div id="copyCoursePreview" class="copy-preview-list"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" id="btnCopyCourse" onclick="ConfirmCopyCourses()" class="btn btn-warning btn-sm text-dark font-weight-bold">
+                    <i class="fas fa-copy mr-1"></i>Copy as Inactive
+                </button>
+                <button type="button" id="btnCopyCourseWait" class="btn btn-warning btn-sm text-dark font-weight-bold" style="display:none" disabled>
+                    <i class="fas fa-spinner fa-spin mr-1"></i>Copying...
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @await Component.InvokeAsync("CourseManage")
 <div id="Coursedetails">
 </div>
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js" type="text/javascript"></script>
-
 <script>
-    function Submitform() {
-       // alert($('#WithCountH').val())
-
-        if (document.getElementById('WithCount').checked) {
-          
-            $('#WithCountH').val(true);
-        } else { $('#WithCountH').val(false); 
-        
+    function SyncWithCountField() {
+        var isChecked = document.getElementById('WithCount')?.checked === true;
+        var hidden = document.getElementById('WithCountH');
+        if (hidden) {
+            hidden.value = isChecked ? 'true' : 'false';
         }
-       
+    }
+
+    function Submitform() {
+        SyncWithCountField();
         $("#formIndex").submit();
     }
 
-    $('#selectAll').click(function (e) {
-        var table = $(e.target).closest('table');
-        $('td input:checkbox', table).prop('checked', this.checked);
+    function GetSelectedCourseEntries() {
+        return $("#papertable tbody input.course-check:checked").map(function () {
+            return $(this).data('entry');
+        }).get();
+    }
+
+    function UpdateSelectionUI() {
+        var $all = $("#papertable tbody input.course-check");
+        var $checked = $all.filter(":checked");
+        var count = $checked.length;
+
+        $("#selectAll").prop("checked", $all.length > 0 && count === $all.length);
+
+        var $badge = $("#selectedCourseBadge");
+        if (count > 0) {
+            $badge.text(count + " Selected").removeClass("d-none");
+        } else {
+            $badge.addClass("d-none").text("0 Selected");
+        }
+
+        $all.each(function () {
+            $(this).closest("tr").toggleClass("course-row-selected", this.checked);
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        $("#formIndex").on("submit", function () {
+            SyncWithCountField();
+        });
+
+        $("#selectAll").on("change", function () {
+            var checked = this.checked;
+            $("#papertable tbody input.course-check").prop("checked", checked);
+            UpdateSelectionUI();
+        });
+
+        $("#papertable tbody").on("change", "input.course-check", function () {
+            UpdateSelectionUI();
+        });
+
+        if ($.fn.select2) {
+            $("#CopyTargetSession").select2({
+                width: "100%",
+                tags: true,
+                placeholder: "Select or type session (e.g. 2026-27)",
+                dropdownParent: $("#CopyCourseModal"),
+                createTag: function (params) {
+                    var term = $.trim(params.term || "");
+                    if (!term) {
+                        return null;
+                    }
+                    return { id: term, text: term, newTag: true };
+                }
+            });
+        }
     });
 
-    function GetAllDatatoActive() {
-        var receiptNos2 = $("input:checkbox:checked").map(function () {
-            return $(this).data('entry')
-        }).get();
-        //alert(receiptNos2)
-        if (receiptNos2 != "") {
+    function OpenCopyCourseModal() {
+        var $checked = $("#papertable tbody input.course-check:checked");
+        if ($checked.length === 0) {
             Swal.fire({
-                title: 'Select Active Status',
-                input: 'select',
-                inputOptions: {
-                    '1': 'Active',
-                    '0': 'InActive'
-                },
-                inputPlaceholder: '-Select-',
-                showCancelButton: true,
-                inputValidator: function (value) {
-                    return new Promise(function (resolve, reject) {
-                        if (value !== '') {
-                            resolve();
-                        } else {
-                            resolve('You need to select a status');
-                        }
-                    });
-                }
-            }).then(function (result) {
-                if (result.isConfirmed) {
-                    var formData = new FormData();
-                    formData.append("EntryIDs", receiptNos2);
-                    formData.append("IsActive", result.value);
-
-                    $.ajax({
-                        type: "POST",
-                        url: '@Url.Action("CourseStatusUpdate", "Dashboard", new { Area = "Admin" })',
-                        data: formData,
-                        dataType: 'json',
-                        contentType: false,
-                        processData: false,
-                        beforeSend: function () {
-                            // setting a timeout
-                            $('#btnbatSavewait').show();
-                            $('#btnbatSave').hide();
-                        },
-                        success: function (response) {
-                            // alert(response.res)
-                            if (response.res == "ok") {
-
-                                location.reload(true);
-
-                            }
-                            $('#btnbatSavewait').hide();
-                            $('#btnbatSave').show();
-                        },
-                        error: function (error) {
-
-                        }
-                    });
-                }
+                icon: "warning",
+                title: "No Course Selected",
+                text: "Please select at least one course checkbox to copy."
             });
-
+            return;
         }
 
+        var items = [];
+        $checked.each(function () {
+            items.push($(this).data("label"));
+        });
+
+        $("#copyCourseCount").text(items.length);
+        $("#CopyTargetSessionErr").text("");
+
+        var $preview = $("#copyCoursePreview").empty();
+        var maxPreview = 15;
+        items.slice(0, maxPreview).forEach(function (label, idx) {
+            $("<div>").addClass("py-1 border-bottom border-secondary").text((idx + 1) + ". " + label).appendTo($preview);
+        });
+        if (items.length > maxPreview) {
+            $("<div>").addClass("pt-2 text-info font-weight-bold").text("... and " + (items.length - maxPreview) + " more course(s)").appendTo($preview);
+        }
+
+        $("#CopyCourseModal").modal("show");
     }
-    function GetAllDatatoReset() {
-        var receiptNos2 = $("input:checkbox:checked").map(function () {
-            return $(this).data('entry')
-        }).get();
-        //alert(receiptNos2)
-        if (receiptNos2 != "") {
-            Swal.fire({
-                title: 'Select Status',
-                input: 'select',
-                inputOptions: {
-                    '0': 'Reset',
-                    '1': 'Mark New'
-                },
-                // inputPlaceholder: '-Select-',
-                showCancelButton: true,
-                inputValidator: function (value) {
-                    return new Promise(function (resolve, reject) {
-                        if (value !== '') {
-                            resolve();
-                        } else {
-                            resolve('You need to select a status');
-                        }
-                    });
-                }
-            }).then(function (result) {
-                if (result.isConfirmed) {
-                    var formData = new FormData();
-                    formData.append("EntryIDs", receiptNos2);
-                    formData.append("IsActive", result.value);
 
-                    $.ajax({
-                        type: "POST",
-                        url: '@Url.Action("CourseStatusReset", "Dashboard", new { Area = "Admin" })',
-                        data: formData,
-                        dataType: 'json',
-                        contentType: false,
-                        processData: false,
-                        beforeSend: function () {
-                            // setting a timeout
-                            $('#btnbatSavewait').show();
-                            $('#btnbatSave').hide();
-                        },
-                        success: function (response) {
-                            // alert(response.res)
-                            if (response.res == "ok") {
-
-                                location.reload(true);
-
-                            }
-                            $('#btnbatSavewait').hide();
-                            $('#btnbatSave').show();
-                        },
-                        error: function (error) {
-
-                        }
-                    });
-                }
-            });
-
+    function ConfirmCopyCourses() {
+        var selectedIds = GetSelectedCourseEntries();
+        if (selectedIds.length === 0) {
+            Swal.fire("Warning", "Please select at least one course row.", "warning");
+            return;
         }
 
+        var targetSession = $.trim($("#CopyTargetSession").val() || "");
+        if (!targetSession) {
+            $("#CopyTargetSessionErr").text("Please select or enter target session.");
+            return;
+        }
+        if (targetSession.length > 15) {
+            $("#CopyTargetSessionErr").text("Session must be 15 characters or less.");
+            return;
+        }
+        $("#CopyTargetSessionErr").text("");
+
+        var formData = new FormData();
+        formData.append("EntryIDs", selectedIds.join(","));
+        formData.append("TargetSession", targetSession);
+
+        $.ajax({
+            type: "POST",
+            url: '@Url.Action("CopyCourses", "Dashboard", new { Area = "Admin" })',
+            data: formData,
+            dataType: "json",
+            contentType: false,
+            processData: false,
+            beforeSend: function () {
+                $("#btnCopyCourse").hide();
+                $("#btnCopyCourseWait").show();
+            },
+            success: function (response) {
+                $("#btnCopyCourseWait").hide();
+                $("#btnCopyCourse").show();
+                if (response && response.res === "ok") {
+                    $("#CopyCourseModal").modal("hide");
+                    var destSession = response.targetSession || targetSession;
+                    Swal.fire({
+                        icon: "success",
+                        title: "Copied Successfully",
+                        text: response.message || "Selected courses copied as Inactive.",
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(function () {
+                        window.location.href = "/Admin/Dashboard/CourseMasterRule?sessionName=" + encodeURIComponent(destSession);
+                    });
+                } else {
+                    Swal.fire("Info", (response && response.message) ? response.message : "Could not copy courses.", "info");
+                }
+            },
+            error: function () {
+                $("#btnCopyCourseWait").hide();
+                $("#btnCopyCourse").show();
+                Swal.fire("Error", "Server error while copying selected courses.", "error");
+            }
+        });
+    }
+
+    function DeleteCourseCheck(el, entryId) {
+        if (!entryId || entryId <= 0) {
+            return;
+        }
+        var courseLabel = $(el).closest("tr").find("input.course-check").data("label") || ("EntryID: " + entryId);
+
+        Swal.fire({
+            icon: "warning",
+            title: "Delete Inactive Course?",
+            html: "<div class='text-left small'>Kya aap is <strong>Inactive</strong> course rule ko permanently delete karna chahte hain?<br><br><strong>" + $("<div>").text(courseLabel || ("EntryID: " + entryId)).html() + "</strong></div>",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Yes, Delete",
+            cancelButtonText: "Cancel"
+        }).then(function (result) {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append("EntryID", entryId);
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("DeleteCourse", "Dashboard", new { Area = "Admin" })',
+                data: formData,
+                dataType: "json",
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    if (response && response.res === "ok") {
+                        Swal.fire({
+                            icon: "success",
+                            title: "Deleted",
+                            text: response.message || "Inactive course deleted.",
+                            timer: 1400,
+                            showConfirmButton: false
+                        }).then(function () {
+                            Submitform();
+                        });
+                    } else {
+                        Swal.fire("Error", (response && response.message) ? response.message : "Unable to delete course.", "error");
+                    }
+                },
+                error: function () {
+                    Swal.fire("Error", "Server error while deleting course.", "error");
+                }
+            });
+        });
+    }
+
+    function GetAllDatatoActive() {
+        var receiptNos2 = GetSelectedCourseEntries();
+        if (receiptNos2.length === 0) {
+            Swal.fire("Warning", "Please select at least one course checkbox.", "warning");
+            return;
+        }
+
+        Swal.fire({
+            title: 'Select Active Status',
+            input: 'select',
+            inputOptions: {
+                '1': 'Active',
+                '0': 'InActive'
+            },
+            inputPlaceholder: '-Select-',
+            showCancelButton: true,
+            inputValidator: function (value) {
+                return new Promise(function (resolve) {
+                    if (value !== '') {
+                        resolve();
+                    } else {
+                        resolve('You need to select a status');
+                    }
+                });
+            }
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var formData = new FormData();
+                formData.append("EntryIDs", receiptNos2.join(","));
+                formData.append("IsActive", result.value);
+
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("CourseStatusUpdate", "Dashboard", new { Area = "Admin" })',
+                    data: formData,
+                    dataType: 'json',
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.res == "ok") {
+                            Submitform();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    function GetAllDatatoReset() {
+        var receiptNos2 = GetSelectedCourseEntries();
+        if (receiptNos2.length === 0) {
+            Swal.fire("Warning", "Please select at least one course checkbox.", "warning");
+            return;
+        }
+
+        Swal.fire({
+            title: 'Select Status',
+            input: 'select',
+            inputOptions: {
+                '0': 'Reset',
+                '1': 'Mark New'
+            },
+            showCancelButton: true,
+            inputValidator: function (value) {
+                return new Promise(function (resolve) {
+                    if (value !== '') {
+                        resolve();
+                    } else {
+                        resolve('You need to select a status');
+                    }
+                });
+            }
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var formData = new FormData();
+                formData.append("EntryIDs", receiptNos2.join(","));
+                formData.append("IsActive", result.value);
+
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("CourseStatusReset", "Dashboard", new { Area = "Admin" })',
+                    data: formData,
+                    dataType: 'json',
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.res == "ok") {
+                            Submitform();
+                        }
+                    }
+                });
+            }
+        });
     }
 
     function EditCourseCheck(i) {
-        flag = true;
-
-        // if ($.trim($("#Ticket").val()) == "") {
-        //     $("#Ticket").addClass("input-validation-error");
-        //     flag = false;
-        // }
-        // else {
-        //     $("#Ticket").removeClass("input-validation-error");
-        // }
-        if (flag) {
-
-
-            var divpdis = "/Admin/Dashboard/EditCourse?EntryID=";
-            $("#Coursedetails").load(divpdis + i, function () {
-
-                // const myModal = new bootstrap.Modal('#CourseEditModal');
-                // myModal.show();
-                $('#CourseEditModal').modal('show');
-                $('.select2').each(function () {
-                    $(this).select2({
-                        // theme: 'bootstrap-5',
-                        dropdownParent: $(this).parent(),
-                    });
+        var divpdis = "/Admin/Dashboard/EditCourse?EntryID=";
+        $("#Coursedetails").load(divpdis + i, function () {
+            $('#CourseEditModal').modal('show');
+            $('.select2').each(function () {
+                $(this).select2({
+                    dropdownParent: $(this).parent(),
                 });
-
             });
-
-        };
+        });
     }
 </script>
