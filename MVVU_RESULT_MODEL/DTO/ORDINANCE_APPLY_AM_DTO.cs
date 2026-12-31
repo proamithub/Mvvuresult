@@ -28,7 +28,7 @@ namespace MVVU_RESULT_MODEL.DTO
         public List<SESSION_MASTER_DTO> SESSION_MASTER_LIST { get; set; }
         public List<COLLEGES_DTO> COLLEGES_LIST { get; set; }
         public List<RESULT_TYPE_DTO> RESULT_TYPE_LIST { get; set; }
-
+        public List<string>? SessionList { get; set; }
 
     }
     public class COLLEGES_DTO

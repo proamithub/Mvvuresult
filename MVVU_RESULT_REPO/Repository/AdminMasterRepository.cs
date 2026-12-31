@@ -280,6 +280,29 @@ namespace MVVU_RESULT_REPO
             return list;
         }
 
+        public async Task<List<string>> GetResultSessions_AM()
+        {
+            List<string> list = new();
+            await using var con = new SqlConnection(_connectionStringResult);
+            await con.OpenAsync();
+            try
+            {
+                var data = await con.QueryAsync<string>(
+                    "SELECT DISTINCT SESSION FROM dbo.STUDENT_RESULT WITH (NOLOCK) WHERE SESSION IS NOT NULL AND LTRIM(RTRIM(SESSION)) <> '' ORDER BY SESSION DESC",
+                    commandType: CommandType.Text);
+                list = data.ToList();
+            }
+            catch (Exception e)
+            {
+                //
+            }
+            finally
+            {
+                await con.CloseAsync();
+            }
+            return list;
+        }
+
         public async Task<List<string>> GetResultHeldInList_AM()
         {
             List<string> list = new();

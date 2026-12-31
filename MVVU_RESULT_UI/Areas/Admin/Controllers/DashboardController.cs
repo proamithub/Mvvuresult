@@ -503,10 +503,34 @@ namespace MVVU_RESULT_UI.Areas.Admin.Controllers
 
         public async Task<IActionResult> Ordinance_Apply(string IS_RW = "", string SESSION_ID = "", string EXAM_TYPE_ID = "", string CollegeCodeDDL = "", int COURSE_ID = 0, int RESULT_TYPE_ID = 0)
         {
-            ORDINANCE_APPLY_AM_DTO_DASH data = new ORDINANCE_APPLY_AM_DTO_DASH();
-            data = await UOF.IAdminMaster.GET_ORDINANCEAPPLY_AM("", (int)CurrentUser.UserId);
+            var adminMaster = UOF.IAdminMaster;
+            var applyTask = adminMaster.GET_ORDINANCEAPPLY_AM("", (int)CurrentUser.UserId);
+            var masterSessionTask = adminMaster.GetMasterSessions_AM();
+            var resultSessionTask = adminMaster.GetResultSessions_AM();
+            await Task.WhenAll(applyTask, masterSessionTask, resultSessionTask);
+
+            ORDINANCE_APPLY_AM_DTO_DASH data = applyTask.Result ?? new ORDINANCE_APPLY_AM_DTO_DASH();
+            data.EXAM_TYPE_LIST ??= new List<EXAM_TYPE_MASTER_DTO>();
+            data.COURSE_FILTER_LIST ??= new List<COURSE_FILTER_DTO>();
+            data.SESSION_MASTER_LIST ??= new List<SESSION_MASTER_DTO>();
+            data.COLLEGES_LIST ??= new List<COLLEGES_DTO>();
+            data.RESULT_TYPE_LIST ??= new List<RESULT_TYPE_DTO>();
+
+            var mergedSessions = new List<string>();
+            foreach (var s in (resultSessionTask.Result ?? new List<string>())
+                .Concat(masterSessionTask.Result ?? new List<string>())
+                .Concat(data.SESSION_MASTER_LIST.Select(x => x.SESSIONS)))
+            {
+                var trimmed = s?.Trim();
+                if (!string.IsNullOrEmpty(trimmed) && !mergedSessions.Contains(trimmed, StringComparer.OrdinalIgnoreCase))
+                {
+                    mergedSessions.Add(trimmed);
+                }
+            }
+            data.SessionList = mergedSessions;
+
             ViewBag.IsRWStatus = IS_RW == "on" ? "checked" : "";
-            ViewBag.SESSION_ID = SESSION_ID;
+            ViewBag.SESSION_ID = SESSION_ID?.Trim() ?? "";
             ViewBag.EXAM_TYPE_ID = EXAM_TYPE_ID;
             ViewBag.COURSE_ID = COURSE_ID;
             ViewBag.RESULT_TYPE_ID = RESULT_TYPE_ID;

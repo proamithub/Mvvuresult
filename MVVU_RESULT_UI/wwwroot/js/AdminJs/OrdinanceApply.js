@@ -20,12 +20,12 @@ function SubmitFormA() {
     });
 
     if ($.trim($("#SESSION_ID").val()) == "") {
-        $('#SESSION_ID').addClass("input-validation-error");
+        $('#select2-SESSION_ID-container').closest('.select2-selection--single').addClass("input-validation-error");
 
         flag = false;
     }
     else {
-        $('#SESSION_ID').removeClass("input-validation-error");
+        $('#select2-SESSION_ID-container').closest('.select2-selection--single').removeClass("input-validation-error");
     }
     if ($.trim($("#COURSE_ID").val()) == "") {
         $('#select2-COURSE_ID-container').closest('.select2-selection--single').addClass("input-validation-error");
@@ -58,7 +58,7 @@ function SubmitFormA() {
         var formData = new FormData();
 
         formData.append("COURSE_ID", $("#COURSE_ID").val()),
-        formData.append("SESSION_ID", $("#SESSION_ID").val()),
+        formData.append("SESSION_ID", $.trim($("#SESSION_ID").val())),
         formData.append("IS_RW", $("#IS_RW").prop('checked')),
         formData.append("EXAM_TYPE_ID", $("#EXAM_TYPE_ID").val()),
         formData.append("CollegeCode", $("#CollegeCodeDDL").val()),
@@ -89,7 +89,7 @@ function SubmitFormA() {
                         $("#COURSE_ID").val('').trigger('change');
                        
                         $("#EXAM_TYPE_ID").val('');
-                        $("#SESSION_ID").val('');
+                        $("#SESSION_ID").val('').trigger('change');
                         $("#RESULT_TYPE_ID").val('');
                         
                         $("#IS_RW").prop('checked', false);
@@ -130,12 +130,12 @@ function SubmitFormP() {
     });
 
     if ($.trim($("#SESSION_ID").val()) == "") {
-        $('#SESSION_ID').addClass("input-validation-error");
+        $('#select2-SESSION_ID-container').closest('.select2-selection--single').addClass("input-validation-error");
 
         flag = false;
     }
     else {
-        $('#SESSION_ID').removeClass("input-validation-error");
+        $('#select2-SESSION_ID-container').closest('.select2-selection--single').removeClass("input-validation-error");
     }
     if ($.trim($("#COURSE_ID").val()) == "") {
         $('#select2-COURSE_ID-container').closest('.select2-selection--single').addClass("input-validation-error");
@@ -168,7 +168,7 @@ function SubmitFormP() {
         var formData = new FormData();
 
         formData.append("COURSE_ID", $("#COURSE_ID").val()),
-            formData.append("SESSION_ID", $("#SESSION_ID").val()),
+            formData.append("SESSION_ID", $.trim($("#SESSION_ID").val())),
             formData.append("IS_RW", $("#IS_RW").prop('checked')),
             formData.append("EXAM_TYPE_ID", $("#EXAM_TYPE_ID").val()),
             formData.append("CollegeCode", $("#CollegeCodeDDL").val()),
